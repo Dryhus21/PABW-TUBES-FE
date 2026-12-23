@@ -24,7 +24,6 @@ const PAGE_TITLES = {
   '/dinas/dashboard':   'Dashboard',
   '/dinas/peta':        'Peta Sebaran ABK',
   '/dinas/siswa':       'Database ABK',
-  '/dinas/validasi-profil': 'Validasi Profil Kompetensi',
   '/dinas/pengajuan':   'Pengajuan Masuk',
   '/dinas/pipeline':    'Matching & Pipeline',
   '/dinas/penyaluran':  'Penyaluran Kerja',

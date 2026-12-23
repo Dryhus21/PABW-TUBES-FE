@@ -33,7 +33,6 @@ import OrangtPersetujuan from './pages/orangtua/Persetujuan'
 import DinasDashboard    from './pages/dinas/Dashboard'
 import DinasSiswa        from './pages/dinas/DatabaseABK'
 import DinasProfilABK    from './pages/dinas/ProfilABK'
-import DinasValidasi     from './pages/dinas/ValidasiProfil'
 import DinasPengajuan    from './pages/dinas/Pengajuan'
 import DinasPenyaluran   from './pages/dinas/Penyaluran'
 import DinasPipeline     from './pages/dinas/Pipeline'
@@ -100,7 +99,6 @@ export default function App() {
       <Route path="/dinas/dashboard"       element={dash(<DinasDashboard />, ['dinas'])} />
       <Route path="/dinas/siswa"           element={dash(<DinasSiswa />,     ['dinas'])} />
       <Route path="/dinas/siswa/:id"       element={dash(<DinasProfilABK />, ['dinas'])} />
-      <Route path="/dinas/validasi-profil" element={dash(<DinasValidasi />,  ['dinas'])} />
       <Route path="/dinas/pengajuan"       element={dash(<DinasPengajuan />, ['dinas'])} />
       <Route path="/dinas/penyaluran"      element={dash(<DinasPenyaluran />,['dinas'])} />
       <Route path="/dinas/pipeline"        element={dash(<DinasPipeline />,  ['dinas'])} />

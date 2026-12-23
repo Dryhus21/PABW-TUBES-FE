@@ -29,7 +29,6 @@ export default function DinasDashboard() {
     { icon: 'ri-flow-chart',       label: 'Pipeline Proses',       value: stats?.pipeline_proses,   color: '#0891b2', bg: '#cffafe' },
     { icon: 'ri-check-double-line',label: 'ABK Diterima',          value: stats?.pipeline_diterima, color: '#16a34a', bg: '#dcfce7' },
     { icon: 'ri-shield-user-line', label: 'Persetujuan Menunggu',  value: stats?.persetujuan_menunggu, color: '#7c3aed', bg: '#ede9fe' },
-    { icon: 'ri-shield-check-line',label: 'Validasi Profil Menunggu', value: stats?.validasi_menunggu, color: '#d97706', bg: '#fef3c7' },
   ]
 
   return (
@@ -65,7 +64,6 @@ export default function DinasDashboard() {
           <div className="card-header"><h3>Aksi Cepat</h3></div>
           <div className="quick-actions">
             <Link to="/dinas/siswa"           className="quick-action-btn"><i className="ri-group-line"></i><span>Database ABK</span></Link>
-            <Link to="/dinas/validasi-profil" className="quick-action-btn"><i className="ri-shield-check-line"></i><span>Validasi Profil</span></Link>
             <Link to="/dinas/pengajuan"       className="quick-action-btn"><i className="ri-inbox-line"></i><span>Pengajuan</span></Link>
             <Link to="/dinas/penyaluran"      className="quick-action-btn"><i className="ri-hand-heart-line"></i><span>Penyaluran</span></Link>
             <Link to="/dinas/pipeline"        className="quick-action-btn"><i className="ri-flow-chart"></i><span>Pipeline</span></Link>
