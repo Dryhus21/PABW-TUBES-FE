@@ -71,7 +71,6 @@ export default function DinasDashboard() {
             <Link to="/dinas/pipeline"        className="quick-action-btn"><i className="ri-flow-chart"></i><span>Pipeline</span></Link>
             <Link to="/dinas/mitra"           className="quick-action-btn"><i className="ri-building-line"></i><span>Mitra</span></Link>
             <Link to="/dinas/lowongan"        className="quick-action-btn"><i className="ri-briefcase-line"></i><span>Lowongan</span></Link>
-            <Link to="/dinas/program"         className="quick-action-btn"><i className="ri-book-open-line"></i><span>Publikasi Program</span></Link>
             <Link to="/dinas/master"          className="quick-action-btn"><i className="ri-settings-3-line"></i><span>Master Data</span></Link>
           </div>
         </div>

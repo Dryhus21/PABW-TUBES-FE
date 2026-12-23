@@ -30,8 +30,6 @@ const PAGE_TITLES = {
   '/dinas/penyaluran':  'Penyaluran Kerja',
   '/dinas/mitra':       'Mitra Industri',
   '/dinas/lowongan':    'Lowongan Kerja',
-  '/dinas/program':     'Publikasi & Evaluasi Program',
-  '/dinas/pelatihan':   'Publikasi Pelatihan',
   '/dinas/laporan':     'Laporan & Riwayat',
   '/dinas/master':      'Master Data',
 }

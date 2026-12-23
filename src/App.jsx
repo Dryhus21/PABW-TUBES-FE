@@ -39,8 +39,6 @@ import DinasPenyaluran   from './pages/dinas/Penyaluran'
 import DinasPipeline     from './pages/dinas/Pipeline'
 import DinasMitra        from './pages/dinas/KelolaMitra'
 import DinasLowongan     from './pages/dinas/Lowongan'
-import DinasProgram      from './pages/dinas/EvaluasiProgram'
-import DinasPelatihan    from './pages/dinas/Pelatihan'
 import DinasPeta         from './pages/dinas/PetaSebaran'
 import DinasLaporan      from './pages/dinas/Laporan'
 import DinasMaster       from './pages/dinas/MasterData'
@@ -108,8 +106,6 @@ export default function App() {
       <Route path="/dinas/pipeline"        element={dash(<DinasPipeline />,  ['dinas'])} />
       <Route path="/dinas/mitra"           element={dash(<DinasMitra />,     ['dinas'])} />
       <Route path="/dinas/lowongan"        element={dash(<DinasLowongan />,  ['dinas'])} />
-      <Route path="/dinas/program"         element={dash(<DinasProgram />,   ['dinas'])} />
-      <Route path="/dinas/pelatihan"       element={dash(<DinasPelatihan />, ['dinas'])} />
       <Route path="/dinas/peta"            element={dash(<DinasPeta />,      ['dinas'])} />
       <Route path="/dinas/laporan"         element={dash(<DinasLaporan />,   ['dinas'])} />
       <Route path="/dinas/master"          element={dash(<DinasMaster />,    ['dinas'])} />
