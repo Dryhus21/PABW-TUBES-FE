@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 
 const LEVEL_COLOR = { belum: '#94a3b8', dasar: '#3b82f6', mahir: '#f59e0b', ahli: '#10b981' }
 const LEVEL_LABEL = { belum: 'Belum', dasar: 'Dasar', mahir: 'Mahir', ahli: 'Ahli' }
+
+const emptyLogForm = () => ({
+  id_keterampilan: '',
+  level_tercapai: 'dasar',
+  kesiapan_kerja: 'belum_siap',
+  catatan_guru: '',
+  tanggal_sesi: new Date().toISOString().split('T')[0],
+})
 
 export default function ProfilSiswa() {
   const { id } = useParams()
@@ -12,14 +20,13 @@ export default function ProfilSiswa() {
   const [tab, setTab]     = useState('log')
   const [showForm, setShowForm] = useState(false)
   const [keterampilan, setKeterampilan] = useState([])
-  const [logForm, setLogForm] = useState({
-    id_keterampilan: '',
-    level_tercapai: 'dasar',
-    kesiapan_kerja: 'belum_siap',
-    catatan_guru: '',
-    tanggal_sesi: new Date().toISOString().split('T')[0]
-  })
-  const [mediaFiles, setMediaFiles] = useState([]) // array of { file, preview, caption }
+  const [logForm, setLogForm] = useState(emptyLogForm())
+  const [logError, setLogError] = useState('')
+  const [editLog, setEditLog] = useState(null)
+  const [editForm, setEditForm] = useState({ level_tercapai: 'dasar', kesiapan_kerja: 'belum_siap', tanggal_sesi: '', catatan_guru: '' })
+  const [editError, setEditError] = useState('')
+  const [editSaving, setEditSaving] = useState(false)
+  const [mediaFiles, setMediaFiles] = useState([])
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
 
@@ -34,6 +41,27 @@ export default function ProfilSiswa() {
   }
 
   useEffect(() => { load() }, [id])
+
+  const usedSkillIds = new Set((data?.log_aktivitas || []).map(l => Number(l.id_keterampilan)))
+  const availableKeterampilan = keterampilan.filter(k => !usedSkillIds.has(Number(k.id_keterampilan)))
+
+  const openInput = () => {
+    setLogForm(emptyLogForm())
+    setMediaFiles([])
+    setLogError('')
+    setShowForm(true)
+  }
+
+  const openEdit = (l) => {
+    setEditLog(l)
+    setEditForm({
+      level_tercapai: l.level_tercapai || 'dasar',
+      kesiapan_kerja: l.kesiapan_kerja || 'belum_siap',
+      tanggal_sesi: l.tanggal_sesi || new Date().toISOString().split('T')[0],
+      catatan_guru: l.catatan_guru || '',
+    })
+    setEditError('')
+  }
 
   const handleMediaAdd = (e) => {
     const files = Array.from(e.target.files)
@@ -54,35 +82,47 @@ export default function ProfilSiswa() {
   const submitLog = async e => {
     e.preventDefault()
     setSaving(true)
+    setLogError('')
     try {
-      // Submit log aktivitas
       const res = await api.post('/api/guru/log', { ...logForm, id_siswa: parseInt(id) })
       const id_log = res.data.data?.id_log
 
-      // Upload media jika ada (simulasi — kirim sebagai base64 atau path)
-      // Catatan: untuk implementasi upload file nyata perlu endpoint multipart/form-data
-      // Di sini kita kirim metadata dulu, file upload bisa dikembangkan terpisah
       if (id_log && mediaFiles.length > 0) {
         for (const m of mediaFiles) {
-          // Konversi ke base64 untuk dikirim
           const base64 = await fileToBase64(m.file)
           await api.post('/api/guru/media', {
             id_log,
             tipe_file: m.tipe,
             caption: m.caption,
-            path_file: base64 // backend perlu handle ini
-          }).catch(() => {}) // jangan gagalkan log jika media gagal
+            path_file: base64
+          }).catch(() => {})
         }
       }
 
       setShowForm(false)
-      setLogForm({ id_keterampilan: '', level_tercapai: 'dasar', kesiapan_kerja: 'belum_siap', catatan_guru: '', tanggal_sesi: new Date().toISOString().split('T')[0] })
+      setLogForm(emptyLogForm())
       setMediaFiles([])
       load()
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menyimpan log')
+      setLogError(err.response?.data?.message || 'Gagal menyimpan log')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const submitEdit = async e => {
+    e.preventDefault()
+    if (!editLog) return
+    setEditSaving(true)
+    setEditError('')
+    try {
+      await api.put(`/api/guru/log/${editLog.id_log}`, editForm)
+      setEditLog(null)
+      load()
+    } catch (err) {
+      setEditError(err.response?.data?.message || 'Gagal memperbarui log')
+    } finally {
+      setEditSaving(false)
     }
   }
 
@@ -113,7 +153,7 @@ export default function ProfilSiswa() {
             )}
           </div>
         </div>
-        <button className="btn btn-primary" onClick={() => setShowForm(true)}>
+        <button className="btn btn-primary" onClick={openInput}>
           <i className="ri-add-line"></i> Input Log Aktivitas
         </button>
       </div>
@@ -126,16 +166,26 @@ export default function ProfilSiswa() {
               <h3>Input Log Aktivitas — {data.nama_lengkap}</h3>
               <button onClick={() => setShowForm(false)}><i className="ri-close-line"></i></button>
             </div>
+            {logError && <div className="alert alert-error">{logError}</div>}
             <form onSubmit={submitLog}>
               <div className="form-group">
                 <label>Keterampilan</label>
                 <select className="form-control" value={logForm.id_keterampilan}
                   onChange={e => setLogForm(f => ({...f, id_keterampilan: e.target.value}))} required>
                   <option value="">-- Pilih Keterampilan --</option>
-                  {keterampilan.map(k => (
+                  {availableKeterampilan.map(k => (
                     <option key={k.id_keterampilan} value={k.id_keterampilan}>{k.nama_keterampilan}</option>
                   ))}
                 </select>
+                {availableKeterampilan.length === 0 ? (
+                  <div className="info-banner" style={{marginTop:8}}>
+                    Semua keterampilan sudah memiliki log untuk siswa ini. Gunakan tombol <strong>Edit</strong> pada log yang ada untuk memperbarui level.
+                  </div>
+                ) : (
+                  <small style={{color:'var(--text-light)', fontSize:'0.78rem', display:'block', marginTop:4}}>
+                    Satu keterampilan hanya dapat memiliki satu log. Untuk menaikkan level, edit log yang sudah dibuat.
+                  </small>
+                )}
               </div>
 
               <div className="form-group">
@@ -176,7 +226,6 @@ export default function ProfilSiswa() {
                   onChange={e => setLogForm(f => ({...f, catatan_guru: e.target.value}))} />
               </div>
 
-              {/* ===== UPLOAD FOTO/VIDEO ===== */}
               <div className="form-group">
                 <label>Foto / Video Bukti Aktivitas</label>
                 <div className="media-upload-area">
@@ -231,8 +280,65 @@ export default function ProfilSiswa() {
 
               <div style={{display:'flex', gap:'0.75rem'}}>
                 <button type="button" className="btn btn-outline" onClick={() => setShowForm(false)}>Batal</button>
-                <button type="submit" className="btn btn-primary" disabled={saving}>
+                <button type="submit" className="btn btn-primary" disabled={saving || availableKeterampilan.length === 0}>
                   {saving ? 'Menyimpan...' : 'Simpan Log'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ===== MODAL EDIT LOG ===== */}
+      {editLog && (
+        <div className="modal-overlay" onClick={() => setEditLog(null)}>
+          <div className="modal-card" style={{maxWidth:520}} onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Edit Log Aktivitas — {editLog.nama_keterampilan}</h3>
+              <button onClick={() => setEditLog(null)}><i className="ri-close-line"></i></button>
+            </div>
+            {editError && <div className="alert alert-error">{editError}</div>}
+            <form onSubmit={submitEdit}>
+              <div className="info-banner" style={{marginBottom:'1rem'}}>
+                Siswa: <strong>{data.nama_lengkap}</strong> • Keterampilan: <strong>{editLog.nama_keterampilan}</strong>
+              </div>
+              <div className="form-group">
+                <label>Level Tercapai</label>
+                <div className="level-selector">
+                  {['belum','dasar','mahir','ahli'].map(l => (
+                    <label key={l} className={`level-option ${editForm.level_tercapai === l ? 'active' : ''}`}
+                      style={editForm.level_tercapai === l ? {background: LEVEL_COLOR[l], color:'white', borderColor: LEVEL_COLOR[l]} : {}}>
+                      <input type="radio" value={l} checked={editForm.level_tercapai === l}
+                        onChange={e => setEditForm(f => ({...f, level_tercapai: e.target.value}))}
+                        style={{display:'none'}} />
+                      {LEVEL_LABEL[l]}
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div className="form-group">
+                <label>Kesiapan Kerja</label>
+                <select className="form-control" value={editForm.kesiapan_kerja}
+                  onChange={e => setEditForm(f => ({...f, kesiapan_kerja: e.target.value}))}>
+                  <option value="belum_siap">Belum Siap</option>
+                  <option value="cukup_siap">Cukup Siap</option>
+                  <option value="siap">Siap Kerja</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Tanggal Sesi</label>
+                <input type="date" className="form-control" value={editForm.tanggal_sesi}
+                  onChange={e => setEditForm(f => ({...f, tanggal_sesi: e.target.value}))} required />
+              </div>
+              <div className="form-group">
+                <label>Catatan Observasi</label>
+                <textarea className="form-control" rows={3} value={editForm.catatan_guru}
+                  onChange={e => setEditForm(f => ({...f, catatan_guru: e.target.value}))} />
+              </div>
+              <div style={{display:'flex', gap:'0.75rem'}}>
+                <button type="button" className="btn btn-outline" onClick={() => setEditLog(null)}>Batal</button>
+                <button type="submit" className="btn btn-primary" disabled={editSaving}>
+                  {editSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
                 </button>
               </div>
             </form>
@@ -263,7 +369,12 @@ export default function ProfilSiswa() {
                 <div key={l.id_log} className="log-item">
                   <div className="log-date">{l.tanggal_sesi}</div>
                   <div className="log-content">
-                    <div className="log-skill">{l.nama_keterampilan}</div>
+                    <div style={{display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:'0.75rem'}}>
+                      <div className="log-skill">{l.nama_keterampilan}</div>
+                      <button className="btn btn-sm btn-outline" onClick={() => openEdit(l)}>
+                        <i className="ri-edit-line"></i> Edit
+                      </button>
+                    </div>
                     <div style={{display:'flex', gap:'0.4rem', flexWrap:'wrap', marginTop:'0.25rem'}}>
                       <span className="badge" style={{background: LEVEL_COLOR[l.level_tercapai], color:'white'}}>
                         {LEVEL_LABEL[l.level_tercapai]}
