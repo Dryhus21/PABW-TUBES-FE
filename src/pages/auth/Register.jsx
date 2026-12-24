@@ -18,6 +18,7 @@ export default function Register() {
   const [sekolahList, setSekolahList] = useState([])
   const [siswaList, setSiswaList]     = useState([])
   const [siswaSearch, setSiswaSearch] = useState('')
+  const [siswaOpen, setSiswaOpen]     = useState(false)
 
   useEffect(() => {
     api.get('/api/public/sekolah')
@@ -28,10 +29,18 @@ export default function Register() {
       .catch(() => {})
   }, [])
 
+  const selectedSiswa = siswaList.find(s => Number(s.id_siswa) === Number(form.id_siswa))
+
   const filteredSiswa = siswaList.filter(s =>
     (s.nama_lengkap || '').toLowerCase().includes(siswaSearch.toLowerCase()) ||
     (s.nama_sekolah || '').toLowerCase().includes(siswaSearch.toLowerCase())
   )
+
+  const pilihSiswa = (s) => {
+    setForm(f => ({ ...f, id_siswa: s.id_siswa }))
+    setSiswaSearch('')
+    setSiswaOpen(false)
+  }
 
   const handle = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
@@ -145,52 +154,69 @@ export default function Register() {
               <>
                 <div className="form-group">
                   <label>Pilih Anak <span style={{color:'var(--danger)'}}>*</span></label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Cari nama siswa atau sekolah..."
-                    value={siswaSearch}
-                    onChange={e => setSiswaSearch(e.target.value)}
-                    onFocus={() => setSiswaSearch('')}
-                  />
-                  {siswaSearch && (
-                    <div style={{
-                      maxHeight: 200, overflowY: 'auto', border: '1px solid var(--border)',
-                      borderRadius: 12, marginTop: 4, background: 'rgba(255,255,255,0.88)'
-                    }}>
-                      {filteredSiswa.length === 0 ? (
-                        <div style={{ padding: '0.75rem', color: 'var(--text-light)', fontSize: '0.9rem' }}>
-                          Tidak ada siswa ditemukan
-                        </div>
-                      ) : filteredSiswa.map(s => (
-                        <button
-                          key={s.id_siswa}
-                          type="button"
-                          onClick={() => {
-                            setForm(f => ({ ...f, id_siswa: s.id_siswa }))
-                            setSiswaSearch(`${s.nama_lengkap} - ${s.nama_sekolah}`)
-                          }}
-                          style={{
-                            display: 'block', width: '100%', textAlign: 'left',
-                            padding: '0.75rem', border: 'none', background: 'none',
-                            cursor: 'pointer', borderBottom: '1px solid var(--border)',
-                            transition: '0.2s'
-                          }}
-                          onMouseEnter={e => e.target.style.background = 'var(--bg-soft)'}
-                          onMouseLeave={e => e.target.style.background = 'none'}
-                        >
-                          <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{s.nama_lengkap}</div>
-                          <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', marginTop: 2 }}>
-                            {s.nama_sekolah} • {s.kategori_disabilitas} • {s.kelas || '-'}
+                  <div
+                    style={{position:'relative'}}
+                    onBlur={e => {
+                      if (!e.currentTarget.contains(e.relatedTarget)) setSiswaOpen(false)
+                    }}
+                  >
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Pilih anak — cari nama siswa atau sekolah..."
+                      value={siswaOpen ? siswaSearch : (selectedSiswa ? `${selectedSiswa.nama_lengkap} - ${selectedSiswa.nama_sekolah}` : '')}
+                      onFocus={() => { setSiswaSearch(''); setSiswaOpen(true) }}
+                      onClick={() => { setSiswaSearch(''); setSiswaOpen(true) }}
+                      onChange={e => { setSiswaSearch(e.target.value); setSiswaOpen(true) }}
+                    />
+                    {siswaOpen && (
+                      <div style={{
+                        position:'absolute', left:0, right:0, zIndex:20,
+                        maxHeight: 220, overflowY: 'auto', border: '1px solid var(--border)',
+                        borderRadius: 12, marginTop: 4, background: 'rgba(255,255,255,0.94)',
+                        boxShadow: '0 12px 30px rgba(76,73,155,0.14)'
+                      }}>
+                        {filteredSiswa.length === 0 ? (
+                          <div style={{ padding: '0.75rem', color: 'var(--text-light)', fontSize: '0.9rem' }}>
+                            {siswaList.length === 0 ? 'Memuat daftar siswa...' : 'Tidak ada siswa ditemukan'}
                           </div>
-                        </button>
-                      ))}
+                        ) : filteredSiswa.map(s => (
+                          <button
+                            key={s.id_siswa}
+                            type="button"
+                            onMouseDown={e => e.preventDefault()}
+                            onClick={() => pilihSiswa(s)}
+                            style={{
+                              display: 'block', width: '100%', textAlign: 'left',
+                              padding: '0.75rem', border: 'none', cursor: 'pointer',
+                              borderBottom: '1px solid var(--border)', transition: '0.2s',
+                              background: Number(form.id_siswa) === Number(s.id_siswa) ? 'rgba(91,87,199,0.1)' : 'none'
+                            }}
+                            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-soft)'}
+                            onMouseLeave={e => e.currentTarget.style.background = Number(form.id_siswa) === Number(s.id_siswa) ? 'rgba(91,87,199,0.1)' : 'none'}
+                          >
+                            <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{s.nama_lengkap}</div>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', marginTop: 2 }}>
+                              {s.nama_sekolah} • {s.kategori_disabilitas} • {s.kelas || '-'}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {selectedSiswa && !siswaOpen && (
+                    <div style={{
+                      marginTop: 6, padding: '0.55rem 0.75rem', borderRadius: 10,
+                      background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.25)',
+                      color: '#047857', fontSize: '0.82rem', display: 'flex',
+                      alignItems: 'center', justifyContent: 'space-between', gap: 8
+                    }}>
+                      <span>✓ {selectedSiswa.nama_lengkap} — {selectedSiswa.nama_sekolah}</span>
+                      <button type="button" onClick={() => { setSiswaSearch(''); setSiswaOpen(true) }}
+                        style={{background:'none', border:'none', color:'#047857', fontWeight:600, cursor:'pointer', fontSize:'0.78rem'}}>
+                        Ganti
+                      </button>
                     </div>
-                  )}
-                  {!siswaSearch && form.id_siswa && (
-                    <small style={{ color: 'var(--success)', fontSize: '0.85rem', marginTop: 4, display: 'block' }}>
-                      ✓ Siswa dipilih
-                    </small>
                   )}
                 </div>
                 <div className="form-group">
