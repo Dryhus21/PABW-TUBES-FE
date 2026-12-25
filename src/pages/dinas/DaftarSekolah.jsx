@@ -28,6 +28,8 @@ export default function DaftarSekolah() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [msg, setMsg] = useState('')
+  const [detail, setDetail] = useState(null)
+  const [detailLoading, setDetailLoading] = useState(false)
 
   const load = async () => {
     setLoading(true)
@@ -82,6 +84,18 @@ export default function DaftarSekolah() {
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal menyimpan sekolah')
     } finally { setSaving(false) }
+  }
+
+  const bukaDetail = async (s) => {
+    setDetailLoading(true)
+    setDetail({ ...s, siswa: null, guru: null })
+    try {
+      const res = await api.get(`/api/dinas/sekolah/${s.id_sekolah}`)
+      setDetail(res.data.data)
+    } catch (err) {
+      setError(err.response?.data?.message || 'Gagal memuat detail sekolah')
+      setDetail(null)
+    } finally { setDetailLoading(false) }
   }
 
   const hapus = async (s) => {
@@ -179,7 +193,10 @@ export default function DaftarSekolah() {
                       <span className="badge" style={{background: meta.bg, color: meta.color}}>{meta.label}</span>
                     </td>
                     <td>
-                      <div style={{display:'flex', gap:'0.4rem'}}>
+                      <div style={{display:'flex', gap:'0.4rem', flexWrap:'wrap'}}>
+                        <button className="btn btn-sm btn-outline" onClick={() => bukaDetail(s)}>
+                          <i className="ri-eye-line"></i> Detail
+                        </button>
                         <button className="btn btn-sm btn-outline" onClick={() => openEdit(s)}>
                           <i className="ri-edit-line"></i> Edit
                         </button>
@@ -195,6 +212,87 @@ export default function DaftarSekolah() {
           </table>
         </div>
       </div>
+
+      {detail && (
+        <div className="modal-overlay" onClick={() => setDetail(null)}>
+          <div className="modal-card" style={{maxWidth:760}} onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Detail Sekolah — {detail.nama_sekolah}</h3>
+              <button onClick={() => setDetail(null)}><i className="ri-close-line"></i></button>
+            </div>
+            {detailLoading ? (
+              <div className="loading">Memuat detail sekolah...</div>
+            ) : (
+              <>
+                <div className="grid grid-2" style={{gap:'0.75rem', marginBottom:'1rem'}}>
+                  <div className="info-banner">
+                    <strong>Kota/Kabupaten:</strong> {detail.kota_kabupaten || '-'}<br />
+                    <strong>Provinsi:</strong> {detail.provinsi || '-'}
+                  </div>
+                  <div className="info-banner">
+                    <strong>Kontak:</strong> {detail.nomor_telepon || '-'}<br />
+                    <strong>Email:</strong> {detail.email_sekolah || '-'}
+                  </div>
+                </div>
+
+                <div style={{marginBottom:'1.25rem'}}>
+                  <h4 style={{fontWeight:600, marginBottom:'0.5rem'}}>
+                    <i className="ri-group-line"></i> Siswa ({detail.siswa?.length ?? 0})
+                  </h4>
+                  {!detail.siswa?.length ? (
+                    <p className="empty-state" style={{padding:'1rem'}}>Belum ada siswa di sekolah ini</p>
+                  ) : (
+                    <div className="table-wrapper">
+                      <table className="data-table">
+                        <thead>
+                          <tr><th>Nama Siswa</th><th>Kelas</th><th>Disabilitas</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                          {detail.siswa.map(s => (
+                            <tr key={s.id_siswa}>
+                              <td>{s.nama_lengkap}</td>
+                              <td>{s.kelas || '-'}</td>
+                              <td><span className="badge badge-info">{s.kategori_disabilitas || '-'}</span></td>
+                              <td><span className={`badge badge-${s.status === 'aktif' ? 'success' : 'warning'}`}>{s.status}</span></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <h4 style={{fontWeight:600, marginBottom:'0.5rem'}}>
+                    <i className="ri-user-star-line"></i> Guru ({detail.guru?.length ?? 0})
+                  </h4>
+                  {!detail.guru?.length ? (
+                    <p className="empty-state" style={{padding:'1rem'}}>Belum ada guru di sekolah ini</p>
+                  ) : (
+                    <div className="table-wrapper">
+                      <table className="data-table">
+                        <thead>
+                          <tr><th>Nama Guru</th><th>Email</th><th>Kelas Ajar</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                          {detail.guru.map(g => (
+                            <tr key={g.id_user}>
+                              <td>{g.nama_lengkap}</td>
+                              <td>{g.email}</td>
+                              <td>{g.kelas_ajar || '-'}</td>
+                              <td><span className={`badge badge-${g.status === 'aktif' ? 'success' : 'warning'}`}>{g.status}</span></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {showForm && (
         <div className="modal-overlay" onClick={() => setShowForm(false)}>
