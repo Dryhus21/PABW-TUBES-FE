@@ -2,19 +2,11 @@ import { useState, useEffect } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-const NAV_ITEMS = [
-  { to: '/orangtua/dashboard',  icon: 'ri-home-5-line',         iconActive: 'ri-home-5-fill',          label: 'Beranda' },
-  { to: '/orangtua/anak',       icon: 'ri-user-heart-line',     iconActive: 'ri-user-heart-fill',      label: 'Profil Anak' },
-  { to: '/orangtua/jalur',      icon: 'ri-route-line',          iconActive: 'ri-route-fill',           label: 'Jalur' },
-  { to: '/orangtua/modul',      icon: 'ri-book-2-line',         iconActive: 'ri-book-2-fill',          label: 'Panduan' },
-]
-
 const DRAWER_ITEMS = [
   { to: '/orangtua/dashboard',  icon: 'ri-home-5-line',         label: 'Beranda' },
   { to: '/orangtua/anak',       icon: 'ri-user-heart-line',     label: 'Profil Anak' },
   { to: '/orangtua/feed',       icon: 'ri-notification-3-line', label: 'Feed Aktivitas' },
   { to: '/orangtua/galeri',     icon: 'ri-image-line',          label: 'Galeri Bukti' },
-  { to: '/orangtua/jalur',      icon: 'ri-route-line',          label: 'Jalur Kemandirian' },
   { to: '/orangtua/modul',      icon: 'ri-book-2-line',         label: 'Panduan Latihan' },
   { to: '/orangtua/laporan',    icon: 'ri-file-chart-line',     label: 'Laporan Mingguan' },
   { to: '/orangtua/persetujuan',icon: 'ri-shield-user-line',    label: 'Persetujuan Data' },
@@ -40,7 +32,6 @@ export default function MobileLayout({ children }) {
     '/orangtua/feed':        'Feed Aktivitas',
     '/orangtua/aktivitas':   'Laporan Aktivitas',
     '/orangtua/galeri':      'Galeri Bukti',
-    '/orangtua/jalur':       'Jalur Kemandirian',
     '/orangtua/modul':       'Panduan Latihan',
     '/orangtua/laporan':     'Laporan Mingguan',
     '/orangtua/persetujuan': 'Persetujuan Data',
@@ -102,23 +93,6 @@ export default function MobileLayout({ children }) {
       </div>
 
       <main className="mobile-main" style={{paddingBottom:'1rem'}}>{children}</main>
-
-      <nav className="mobile-bottom-nav">
-        {NAV_ITEMS.map(item => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) => `mobile-bottom-item ${isActive ? 'active' : ''}`}
-          >
-            {({ isActive }) => (
-              <>
-                <i className={isActive ? item.iconActive : item.icon}></i>
-                <span>{item.label}</span>
-              </>
-            )}
-          </NavLink>
-        ))}
-      </nav>
     </div>
   )
 }

@@ -75,7 +75,6 @@ export default function OrangtuaDashboard() {
       <div className="mobile-menu-grid">
         {[
           { to:'/orangtua/aktivitas', icon:'ri-file-list-3-fill',  label:'Laporan Aktivitas',  color:'#7c3aed', bg:'#ede9fe' },
-          { to:'/orangtua/jalur',     icon:'ri-route-fill',         label:'Jalur Kemandirian',  color:'#059669', bg:'#d1fae5' },
           { to:'/orangtua/modul',     icon:'ri-book-2-fill',        label:'Panduan Latihan',    color:'#d97706', bg:'#fef3c7' },
           { to:'/orangtua/anak',      icon:'ri-user-heart-fill',    label:'Profil Anak',        color:'#0891b2', bg:'#cffafe' },
           { to:'/orangtua/persetujuan', icon:'ri-shield-user-fill', label:'Persetujuan Data',   color:'#be185d', bg:'#fce7f3' },
