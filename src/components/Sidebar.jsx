@@ -25,7 +25,6 @@ const MENU = {
     { to: '/dinas/mitra',           icon: 'ri-building-line',       label: 'Mitra Industri' },
     { to: '/dinas/lowongan',        icon: 'ri-briefcase-line',      label: 'Lowongan Kerja' },
     { to: '/dinas/peta',            icon: 'ri-map-pin-line',        label: 'Peta Sebaran' },
-    { to: '/dinas/laporan',         icon: 'ri-file-chart-line',     label: 'Laporan & Riwayat' },
     { to: '/dinas/master',          icon: 'ri-settings-3-line',     label: 'Master Data' },
   ],
 }

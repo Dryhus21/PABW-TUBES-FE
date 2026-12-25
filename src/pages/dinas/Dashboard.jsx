@@ -3,19 +3,24 @@ import { Link } from 'react-router-dom'
 import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 
+const TAHAP_COLOR = { direkomendasikan:'#3b82f6', wawancara:'#f59e0b', penawaran:'#8b5cf6', diterima:'#10b981', ditolak:'#ef4444' }
+
 export default function DinasDashboard() {
   const { user } = useAuth()
   const [stats, setStats] = useState(null)
   const [notif, setNotif] = useState([])
+  const [laporan, setLaporan] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     Promise.all([
       api.get('/api/dinas/dashboard'),
       api.get('/api/dinas/notifikasi'),
-    ]).then(([s, n]) => {
+      api.get('/api/dinas/laporan'),
+    ]).then(([s, n, l]) => {
       setStats(s.data.data)
       setNotif(n.data.data?.slice(0, 5) || [])
+      setLaporan(l.data.data)
     }).finally(() => setLoading(false))
   }, [])
 
@@ -92,6 +97,54 @@ export default function DinasDashboard() {
               ))}
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Laporan & Riwayat Penyaluran */}
+      <div className="card" style={{marginTop:'1.5rem'}}>
+        <div className="card-header"><h3>Ringkasan Pipeline per Status</h3></div>
+        {Object.keys(laporan?.pipeline_summary || {}).length === 0 ? (
+          <p className="empty-state">Belum ada data pipeline</p>
+        ) : (
+          <div style={{display:'flex', gap:'1rem', flexWrap:'wrap'}}>
+            {Object.entries(laporan.pipeline_summary || {}).map(([status, jumlah]) => (
+              <div key={status} style={{textAlign:'center', padding:'1rem 1.5rem', background:'var(--bg-soft)', borderRadius:12, minWidth:120}}>
+                <div style={{fontSize:'1.75rem', fontWeight:700, color: TAHAP_COLOR[status] || 'var(--primary-color)'}}>{jumlah}</div>
+                <div style={{fontSize:'0.85rem', color:'var(--text-light)', marginTop:'0.25rem'}}>{status}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="card" style={{marginTop:'1.5rem'}}>
+        <div className="card-header"><h3>Detail Riwayat Pipeline</h3></div>
+        <div className="table-wrapper">
+          <table className="data-table">
+            <thead>
+              <tr><th>Siswa</th><th>Disabilitas</th><th>Perusahaan</th><th>Posisi</th><th>Match</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {!laporan?.pipeline_detail?.length ? (
+                <tr><td colSpan={6} style={{textAlign:'center', padding:'2rem', color:'var(--text-light)'}}>Belum ada data</td></tr>
+              ) : (
+                laporan.pipeline_detail.map(p => (
+                  <tr key={p.id_pipeline}>
+                    <td>{p.nama_siswa}</td>
+                    <td><span className="badge badge-info">{p.kategori_disabilitas || '-'}</span></td>
+                    <td>{p.nama_perusahaan || '-'}</td>
+                    <td>{p.judul_posisi || '-'}</td>
+                    <td>{p.persentase_match ? `${p.persentase_match}%` : '-'}</td>
+                    <td>
+                      <span className="badge" style={{background: TAHAP_COLOR[p.status_tahap], color:'white'}}>
+                        {p.status_tahap}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

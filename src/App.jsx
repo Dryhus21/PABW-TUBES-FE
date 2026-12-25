@@ -34,7 +34,6 @@ import DinasPipeline     from './pages/dinas/Pipeline'
 import DinasMitra        from './pages/dinas/KelolaMitra'
 import DinasLowongan     from './pages/dinas/Lowongan'
 import DinasPeta         from './pages/dinas/PetaSebaran'
-import DinasLaporan      from './pages/dinas/Laporan'
 import DinasMaster       from './pages/dinas/MasterData'
 
 const pub  = (el, transparent = false) => <PublicLayout transparentHeader={transparent}>{el}</PublicLayout>
@@ -95,7 +94,6 @@ export default function App() {
       <Route path="/dinas/mitra"           element={dash(<DinasMitra />,     ['dinas'])} />
       <Route path="/dinas/lowongan"        element={dash(<DinasLowongan />,  ['dinas'])} />
       <Route path="/dinas/peta"            element={dash(<DinasPeta />,      ['dinas'])} />
-      <Route path="/dinas/laporan"         element={dash(<DinasLaporan />,   ['dinas'])} />
       <Route path="/dinas/master"          element={dash(<DinasMaster />,    ['dinas'])} />
 
       {/* Redirect role */}
