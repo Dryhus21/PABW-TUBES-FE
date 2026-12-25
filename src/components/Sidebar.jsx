@@ -19,6 +19,7 @@ const MENU = {
   dinas: [
     { to: '/dinas/dashboard',       icon: 'ri-dashboard-line',      label: 'Dashboard' },
     { to: '/dinas/siswa',           icon: 'ri-group-line',          label: 'Database ABK' },
+    { to: '/dinas/sekolah',         icon: 'ri-building-2-line',     label: 'Daftar Sekolah' },
     { to: '/dinas/pengajuan',       icon: 'ri-inbox-line',          label: 'Pengajuan Masuk' },
     { to: '/dinas/penyaluran',      icon: 'ri-hand-heart-line',     label: 'Penyaluran Kerja' },
     { to: '/dinas/pipeline',        icon: 'ri-flow-chart',          label: 'Matching & Pipeline' },

@@ -69,6 +69,7 @@ export default function DinasDashboard() {
           <div className="card-header"><h3>Aksi Cepat</h3></div>
           <div className="quick-actions">
             <Link to="/dinas/siswa"           className="quick-action-btn"><i className="ri-group-line"></i><span>Database ABK</span></Link>
+            <Link to="/dinas/sekolah"         className="quick-action-btn"><i className="ri-building-2-line"></i><span>Daftar Sekolah</span></Link>
             <Link to="/dinas/pengajuan"       className="quick-action-btn"><i className="ri-inbox-line"></i><span>Pengajuan</span></Link>
             <Link to="/dinas/penyaluran"      className="quick-action-btn"><i className="ri-hand-heart-line"></i><span>Penyaluran</span></Link>
             <Link to="/dinas/pipeline"        className="quick-action-btn"><i className="ri-flow-chart"></i><span>Pipeline</span></Link>

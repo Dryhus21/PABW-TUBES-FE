@@ -25,6 +25,7 @@ const PAGE_TITLES = {
   '/dinas/mitra':       'Mitra Industri',
   '/dinas/lowongan':    'Lowongan Kerja',
   '/dinas/master':      'Master Data',
+  '/dinas/sekolah':     'Daftar Sekolah',
 }
 
 export default function DashboardHeader() {

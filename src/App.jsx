@@ -35,6 +35,7 @@ import DinasMitra        from './pages/dinas/KelolaMitra'
 import DinasLowongan     from './pages/dinas/Lowongan'
 import DinasPeta         from './pages/dinas/PetaSebaran'
 import DinasMaster       from './pages/dinas/MasterData'
+import DinasSekolah      from './pages/dinas/DaftarSekolah'
 
 const pub  = (el, transparent = false) => <PublicLayout transparentHeader={transparent}>{el}</PublicLayout>
 const dash = (el, roles) => (
@@ -95,6 +96,7 @@ export default function App() {
       <Route path="/dinas/lowongan"        element={dash(<DinasLowongan />,  ['dinas'])} />
       <Route path="/dinas/peta"            element={dash(<DinasPeta />,      ['dinas'])} />
       <Route path="/dinas/master"          element={dash(<DinasMaster />,    ['dinas'])} />
+      <Route path="/dinas/sekolah"         element={dash(<DinasSekolah />,   ['dinas'])} />
 
       {/* Redirect role */}
       <Route path="/guru"     element={<Navigate to="/guru/dashboard" replace />} />
