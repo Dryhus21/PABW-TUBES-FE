@@ -221,7 +221,7 @@ export default function Penyaluran() {
                   <select className="form-control" value={form.id_pengajuan}
                     onChange={e => setForm(f => ({...f, id_pengajuan: e.target.value}))}>
                     <option value="">-- Tanpa pengajuan --</option>
-                    {pengajuan.map(p => <option key={p.id_pengajuan} value={p.id_pengajuan}>{p.nama_siswa} — {p.nama_sekolah}</option>)}
+                    {pengajuan.map(p => <option key={p.id_pengajuan} value={p.id_pengajuan}>{p.nama_guru} — {p.nama_sekolah}</option>)}
                   </select>
                 </div>
               </div>
