@@ -6,7 +6,7 @@ const LEVEL_COLOR = { belum: '#94a3b8', dasar: '#3b82f6', mahir: '#f59e0b', ahli
 const LEVEL_LABEL = { belum: 'Belum', dasar: 'Dasar', mahir: 'Mahir', ahli: 'Ahli' }
 
 const emptyLogForm = () => ({
-  id_keterampilan: '',
+  id_modul: '',
   level_tercapai: 'dasar',
   kesiapan_kerja: 'belum_siap',
   catatan_guru: '',
@@ -33,7 +33,7 @@ export default function ProfilSiswa() {
   const load = () => {
     Promise.all([
       api.get(`/api/guru/siswa/${id}`),
-      api.get('/api/guru/keterampilan'),
+      api.get('/api/guru/modul'),
     ]).then(([s, k]) => {
       setData(s.data.data)
       setKeterampilan(k.data.data || [])
@@ -170,20 +170,22 @@ export default function ProfilSiswa() {
             <form onSubmit={submitLog}>
               <div className="form-group">
                 <label>Keterampilan</label>
-                <select className="form-control" value={logForm.id_keterampilan}
-                  onChange={e => setLogForm(f => ({...f, id_keterampilan: e.target.value}))} required>
-                  <option value="">-- Pilih Keterampilan --</option>
+                <select className="form-control" value={logForm.id_modul}
+                  onChange={e => setLogForm(f => ({...f, id_modul: e.target.value}))} required>
+                  <option value="">-- Pilih Keterampilan (dari Modul Ajar) --</option>
                   {availableKeterampilan.map(k => (
-                    <option key={k.id_keterampilan} value={k.id_keterampilan}>{k.nama_keterampilan}</option>
+                    <option key={k.id_modul} value={k.id_modul}>
+                      {k.judul_modul} — {k.nama_keterampilan}
+                    </option>
                   ))}
                 </select>
                 {availableKeterampilan.length === 0 ? (
                   <div className="info-banner" style={{marginTop:8}}>
-                    Semua keterampilan sudah memiliki log untuk siswa ini. Gunakan tombol <strong>Edit</strong> pada log yang ada untuk memperbarui level.
+                    Semua keterampilan dari modul ajar sudah memiliki log untuk siswa ini. Gunakan tombol <strong>Edit</strong> pada log yang ada untuk memperbarui level.
                   </div>
                 ) : (
                   <small style={{color:'var(--text-light)', fontSize:'0.78rem', display:'block', marginTop:4}}>
-                    Satu keterampilan hanya dapat memiliki satu log. Untuk menaikkan level, edit log yang sudah dibuat.
+                    Keterampilan diambil dari Modul Ajar. Satu keterampilan hanya dapat memiliki satu log; untuk menaikkan level, edit log yang sudah dibuat.
                   </small>
                 )}
               </div>
@@ -294,13 +296,13 @@ export default function ProfilSiswa() {
         <div className="modal-overlay" onClick={() => setEditLog(null)}>
           <div className="modal-card" style={{maxWidth:520}} onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Edit Log Aktivitas — {editLog.nama_keterampilan}</h3>
+              <h3>Edit Log Aktivitas — {editLog.judul_modul || editLog.nama_keterampilan}</h3>
               <button onClick={() => setEditLog(null)}><i className="ri-close-line"></i></button>
             </div>
             {editError && <div className="alert alert-error">{editError}</div>}
             <form onSubmit={submitEdit}>
               <div className="info-banner" style={{marginBottom:'1rem'}}>
-                Siswa: <strong>{data.nama_lengkap}</strong> • Keterampilan: <strong>{editLog.nama_keterampilan}</strong>
+                Siswa: <strong>{data.nama_lengkap}</strong> • Keterampilan: <strong>{editLog.judul_modul || editLog.nama_keterampilan}</strong>
               </div>
               <div className="form-group">
                 <label>Level Tercapai</label>
@@ -370,7 +372,12 @@ export default function ProfilSiswa() {
                   <div className="log-date">{l.tanggal_sesi}</div>
                   <div className="log-content">
                     <div style={{display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:'0.75rem'}}>
-                      <div className="log-skill">{l.nama_keterampilan}</div>
+                      <div>
+                        <div className="log-skill">{l.judul_modul || l.nama_keterampilan}</div>
+                        {l.judul_modul && l.nama_keterampilan && (
+                          <div style={{fontSize:'0.78rem', color:'var(--text-light)'}}>{l.nama_keterampilan}</div>
+                        )}
+                      </div>
                       <button className="btn btn-sm btn-outline" onClick={() => openEdit(l)}>
                         <i className="ri-edit-line"></i> Edit
                       </button>
