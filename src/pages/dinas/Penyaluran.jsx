@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import api from '../../services/api'
 
 const STATUS_META = {
-  menunggu:  { label: 'Menunggu Consent', color: '#b45309', bg: 'rgba(245,158,11,.16)' },
-  disetujui: { label: 'Disetujui',        color: '#047857', bg: 'rgba(16,185,129,.16)' },
+  menunggu:  { label: 'Diproses',         color: '#b45309', bg: 'rgba(245,158,11,.16)' },
+  disetujui: { label: 'Diterapkan',       color: '#047857', bg: 'rgba(16,185,129,.16)' },
   ditolak:   { label: 'Ditolak',          color: '#b91c1c', bg: 'rgba(239,68,68,.14)' },
 }
 
@@ -71,7 +71,7 @@ export default function Penyaluran() {
       if (form.id_pengajuan) payload.id_pengajuan = Number(form.id_pengajuan)
       await api.post('/api/dinas/penyaluran', payload)
       setShowForm(false)
-      setMsg('Permintaan persetujuan data berhasil dikirim ke orang tua')
+      setMsg('Penyaluran berhasil diajukan, diterapkan ke lowongan, dan notifikasi dikirim ke orang tua')
       await load()
     } catch (err) {
       setMsg(err.response?.data?.message || 'Gagal mengajukan penyaluran')
@@ -92,7 +92,7 @@ export default function Penyaluran() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Penyaluran Kerja ABK</h1>
-          <p className="page-subtitle">Ajukan penyaluran ke mitra, pantau persetujuan orang tua, dan lihat kandidat yang disetujui</p>
+          <p className="page-subtitle">Ajukan penyaluran ke mitra/lowongan — sistem langsung menerapkan dan mengirim notifikasi ke orang tua</p>
         </div>
         <button className="btn btn-primary" onClick={openForm}>
           <i className="ri-send-plane-line"></i> Ajukan Penyaluran
@@ -114,7 +114,7 @@ export default function Penyaluran() {
           <div className="table-wrapper">
             <table className="data-table">
               <thead>
-                <tr><th>Siswa</th><th>Mitra</th><th>Lowongan</th><th>Diajukan</th><th>Status Consent</th><th>Aksi</th></tr>
+                <tr><th>Siswa</th><th>Mitra</th><th>Lowongan</th><th>Diajukan</th><th>Status Penyaluran</th><th>Aksi</th></tr>
               </thead>
               <tbody>
                 {list.map(item => {
@@ -156,7 +156,7 @@ export default function Penyaluran() {
         </div>
         {selectedMitra && (
           kandidat.length === 0 ? (
-            <div className="empty-state">Belum ada kandidat dengan persetujuan orang tua untuk mitra ini</div>
+            <div className="empty-state">Belum ada kandidat yang diterapkan untuk mitra ini</div>
           ) : (
             <div className="grid grid-2">
               {kandidat.map(k => (
@@ -234,7 +234,7 @@ export default function Penyaluran() {
               <div style={{display:'flex', gap:'0.75rem'}}>
                 <button type="button" className="btn btn-outline" style={{flex:1}} onClick={() => setShowForm(false)}>Batal</button>
                 <button type="submit" className="btn btn-primary" style={{flex:2}} disabled={saving}>
-                  {saving ? 'Mengirim...' : 'Kirim Permintaan Persetujuan'}
+                  {saving ? 'Mengirim...' : 'Ajukan Penyaluran'}
                 </button>
               </div>
             </form>

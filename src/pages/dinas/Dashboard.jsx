@@ -28,7 +28,7 @@ export default function DinasDashboard() {
     { icon: 'ri-inbox-line',       label: 'Pengajuan Baru',        value: stats?.pengajuan_baru,    color: '#d97706', bg: '#fef3c7' },
     { icon: 'ri-flow-chart',       label: 'Pipeline Proses',       value: stats?.pipeline_proses,   color: '#0891b2', bg: '#cffafe' },
     { icon: 'ri-check-double-line',label: 'ABK Diterima',          value: stats?.pipeline_diterima, color: '#16a34a', bg: '#dcfce7' },
-    { icon: 'ri-shield-user-line', label: 'Persetujuan Menunggu',  value: stats?.persetujuan_menunggu, color: '#7c3aed', bg: '#ede9fe' },
+    { icon: 'ri-briefcase-line', label: 'Lowongan Buka', value: stats?.total_lowongan, color: '#7c3aed', bg: '#ede9fe' },
   ]
 
   return (

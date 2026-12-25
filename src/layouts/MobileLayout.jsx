@@ -7,7 +7,6 @@ const DRAWER_ITEMS = [
   { to: '/orangtua/anak',       icon: 'ri-user-heart-line',     label: 'Profil Anak' },
   { to: '/orangtua/galeri',     icon: 'ri-image-line',          label: 'Galeri Bukti' },
   { to: '/orangtua/modul',      icon: 'ri-book-2-line',         label: 'Panduan Latihan' },
-  { to: '/orangtua/persetujuan',icon: 'ri-shield-user-line',    label: 'Persetujuan Data' },
 ]
 
 export default function MobileLayout({ children }) {
@@ -30,7 +29,6 @@ export default function MobileLayout({ children }) {
     '/orangtua/aktivitas':   'Laporan Aktivitas',
     '/orangtua/galeri':      'Galeri Bukti',
     '/orangtua/modul':       'Panduan Latihan',
-    '/orangtua/persetujuan': 'Persetujuan Data',
   }
   const pageTitle = PAGE_TITLES[location.pathname] || 'InkluSkill'
 

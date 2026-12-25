@@ -11,17 +11,32 @@ export default function OrangtuaDashboard() {
   const { user } = useAuth()
   const [stats, setStats] = useState(null)
   const [laporan, setLaporan] = useState(null)
+  const [notif, setNotif] = useState([])
   const [selectedAnak, setSelectedAnak] = useState('')
   const [loadingLaporan, setLoadingLaporan] = useState(false)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    api.get('/api/orangtua/dashboard').then(r => {
+    Promise.all([
+      api.get('/api/orangtua/dashboard'),
+      api.get('/api/orangtua/notifikasi'),
+    ]).then(([r, n]) => {
       const data = r.data.data
       setStats(data)
+      setNotif(n.data.data || [])
       if (data?.anak?.length) setSelectedAnak(String(data.anak[0].id_siswa))
     }).finally(() => setLoading(false))
   }, [])
+
+  const tandaiSemuaNotif = async () => {
+    try {
+      await api.post('/api/orangtua/notifikasi', { id_notif: 'all' })
+      const res = await api.get('/api/orangtua/notifikasi')
+      setNotif(res.data.data || [])
+    } catch (err) {
+      alert(err.response?.data?.message || 'Gagal menandai notifikasi')
+    }
+  }
 
   useEffect(() => {
     if (!selectedAnak) return
@@ -152,13 +167,40 @@ export default function OrangtuaDashboard() {
         </>
       )}
 
+      <div className="mobile-section-header">
+        <h3 className="mobile-section-title" style={{marginBottom:0}}>Notifikasi</h3>
+        {notif.some(n => !n.is_read) && (
+          <button type="button" onClick={tandaiSemuaNotif}
+            style={{background:'none', border:'none', color:'var(--primary-color)', fontWeight:500, fontSize:'0.82rem', cursor:'pointer'}}>
+            Tandai dibaca
+          </button>
+        )}
+      </div>
+      {notif.length === 0 ? (
+        <div className="mobile-empty-state" style={{padding:'1.25rem 1rem', marginBottom:'1rem'}}>
+          <i className="ri-notification-off-line"></i>
+          <p>Belum ada notifikasi</p>
+        </div>
+      ) : (
+        <div className="mobile-feed-list" style={{marginBottom:'1.25rem'}}>
+          {notif.slice(0, 5).map(n => (
+            <div key={n.id_notif} className="mobile-feed-card" style={{padding:'0.85rem 1rem'}}>
+              <div style={{display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:'0.5rem'}}>
+                <strong style={{fontSize:'0.88rem'}}>{n.judul}</strong>
+                {!n.is_read && <span className="badge badge-warning">Baru</span>}
+              </div>
+              <div style={{fontSize:'0.82rem', color:'var(--text-light)', marginTop:'0.25rem'}}>{n.pesan}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
       <h3 className="mobile-section-title">Menu</h3>
       <div className="mobile-menu-grid">
         {[
           { to:'/orangtua/aktivitas', icon:'ri-file-list-3-fill',  label:'Laporan Aktivitas',  color:'#7c3aed', bg:'#ede9fe' },
           { to:'/orangtua/modul',     icon:'ri-book-2-fill',        label:'Panduan Latihan',    color:'#d97706', bg:'#fef3c7' },
           { to:'/orangtua/anak',      icon:'ri-user-heart-fill',    label:'Profil Anak',        color:'#0891b2', bg:'#cffafe' },
-          { to:'/orangtua/persetujuan', icon:'ri-shield-user-fill', label:'Persetujuan Data',   color:'#be185d', bg:'#fce7f3' },
           { to:'/orangtua/galeri',    icon:'ri-image-fill',         label:'Galeri Bukti',       color:'#7c3aed', bg:'#ede9fe' },
         ].map(m => (
           <Link key={m.to} to={m.to} className="mobile-menu-item">
