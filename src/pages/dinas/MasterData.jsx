@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import api from '../../services/api'
 
-const SUB_TABS = ['Daftar Keterampilan', 'Kategori Disabilitas', 'Level Kompetensi', 'Daftar SLB']
-const KATEGORI_OPTIONS = ['Tata Busana', 'Kuliner', 'Industri Kreatif', 'Seni Kriya', 'Agribisnis', 'Jasa', 'Teknologi']
+const SUB_TABS = ['Daftar SLB', 'Kategori Disabilitas', 'Level Kompetensi']
 const HEALTH = [
   { label: 'Server Uptime', value: 94, color: '#10b981' },
   { label: 'Database Response', value: 88, color: '#524fa1' },
@@ -17,94 +16,21 @@ const MOCK_LOGS = [
   { id: 6, waktu: '13:30:00', pesan: 'Scheduled daily backup completed successfully', aktor: 'SYSTEM', tipe: 'info' },
 ]
 const LOG_DOT = { error: '#ef4444', warning: '#f59e0b', info: '#524fa1' }
-const PER_PAGE = 5
-
-function PagBtn({ onClick, disabled, active, children }) {
-  return (
-    <button onClick={onClick} disabled={disabled} style={{
-      width: 30, height: 30, borderRadius: 6, border: '1px solid',
-      fontWeight: 600, fontSize: '0.83rem', cursor: disabled ? 'not-allowed' : 'pointer',
-      background: active ? 'var(--primary-color)' : '#fff',
-      color: active ? '#fff' : 'var(--text-dark)',
-      borderColor: active ? 'var(--primary-color)' : 'var(--border)',
-      opacity: disabled ? 0.4 : 1,
-    }}>{children}</button>
-  )
-}
 
 export default function MasterData() {
   const [mainTab, setMainTab] = useState('master')
-  const [subTab, setSubTab] = useState('Daftar Keterampilan')
-  const [keterampilan, setKeterampilan] = useState([])
+  const [subTab, setSubTab] = useState('Daftar SLB')
   const [sekolah, setSekolah] = useState([])
-  const [search, setSearch] = useState('')
   const [logFilter, setLogFilter] = useState('semua')
-  const [page, setPage] = useState(1)
-  const [showForm, setShowForm] = useState(false)
-  const [editItem, setEditItem] = useState(null)
-  const [form, setForm] = useState({ nama_keterampilan: '', kategori: '', deskripsi: '' })
-  const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
 
-  const load = () => {
-    Promise.all([
-      api.get('/api/dinas/keterampilan'),
-      api.get('/api/dinas/sekolah'),
-    ]).then(([k, s]) => {
-      setKeterampilan(k.data.data || [])
-      setSekolah(s.data.data || [])
-    }).finally(() => setLoading(false))
-  }
+  useEffect(() => {
+    api.get('/api/dinas/sekolah')
+      .then(r => setSekolah(r.data.data || []))
+      .catch(() => {})
+      .finally(() => setLoading(false))
+  }, [])
 
-  useEffect(() => { load() }, [])
-
-  const openAdd = () => {
-    setEditItem(null)
-    setForm({ nama_keterampilan: '', kategori: '', deskripsi: '' })
-    setShowForm(true)
-  }
-
-  const openEdit = item => {
-    setEditItem(item)
-    setForm({ nama_keterampilan: item.nama_keterampilan, kategori: item.kategori || '', deskripsi: item.deskripsi || '' })
-    setShowForm(true)
-  }
-
-  const submitForm = async e => {
-    e.preventDefault()
-    setSaving(true)
-    try {
-      if (editItem) {
-        await api.put(`/api/dinas/keterampilan/${editItem.id_keterampilan}`, form)
-      } else {
-        await api.post('/api/dinas/keterampilan', form)
-      }
-      setShowForm(false)
-      load()
-    } catch (err) { alert(err.response?.data?.message || 'Gagal') }
-    finally { setSaving(false) }
-  }
-
-  const deleteItem = async id => {
-    if (!window.confirm('Hapus keterampilan ini? Data terkait (log aktivitas, modul) juga akan dihapus.')) return
-    try {
-      await api.post(`/api/dinas/keterampilan/${id}/delete`)
-      load()
-    } catch (err) { alert(err.response?.data?.message || 'Gagal menghapus keterampilan') }
-  }
-
-  const toggleStatus = async (id, currentStatus) => {
-    const newStatus = currentStatus === 'aktif' ? 'nonaktif' : 'aktif'
-    try { await api.put(`/api/dinas/keterampilan/${id}`, { status: newStatus }); load() }
-    catch (err) { alert(err.response?.data?.message || 'Gagal mengubah status') }
-  }
-
-  const filtered = keterampilan.filter(k =>
-    (k.nama_keterampilan || '').toLowerCase().includes(search.toLowerCase())
-  )
-  const maxSiswa = Math.max(...filtered.map(k => Number(k.jumlah_siswa) || 0), 1)
-  const totalPages = Math.ceil(filtered.length / PER_PAGE) || 1
-  const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
   const filteredLogs = logFilter === 'semua' ? MOCK_LOGS : MOCK_LOGS.filter(l => l.tipe === logFilter)
 
   if (loading) return <div className="loading">Memuat...</div>
@@ -113,11 +39,6 @@ export default function MasterData() {
     <div>
       <div className="page-header" style={{ marginBottom: '1.5rem' }}>
         <h1 className="page-title">Kelola Master Data &amp; Monitoring</h1>
-        <div className="search-box" style={{ maxWidth: 280 }}>
-          <i className="ri-search-line"></i>
-          <input type="text" placeholder="Cari data..."
-            value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} />
-        </div>
       </div>
 
       <div style={{ display: 'flex', borderBottom: '2px solid var(--border)', marginBottom: '1.5rem', gap: '2rem' }}>
@@ -134,105 +55,18 @@ export default function MasterData() {
 
       {mainTab === 'master' && (
         <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              {SUB_TABS.map(t => (
-                <button key={t} onClick={() => { setSubTab(t); setPage(1) }} style={{
-                  padding: '6px 18px', borderRadius: 999, border: '1.5px solid',
-                  fontWeight: 500, fontSize: '0.875rem', cursor: 'pointer',
-                  background: subTab === t ? 'var(--primary-color)' : '#fff',
-                  color: subTab === t ? '#fff' : 'var(--text-dark)',
-                  borderColor: subTab === t ? 'var(--primary-color)' : 'var(--border)',
-                  transition: '0.2s',
-                }}>{t}</button>
-              ))}
-            </div>
-            {subTab === 'Daftar Keterampilan' && (
-              <button className="btn btn-primary" onClick={openAdd}>
-                <i className="ri-add-line"></i> Tambah Keterampilan
-              </button>
-            )}
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
+            {SUB_TABS.map(t => (
+              <button key={t} onClick={() => setSubTab(t)} style={{
+                padding: '6px 18px', borderRadius: 999, border: '1.5px solid',
+                fontWeight: 500, fontSize: '0.875rem', cursor: 'pointer',
+                background: subTab === t ? 'var(--primary-color)' : '#fff',
+                color: subTab === t ? '#fff' : 'var(--text-dark)',
+                borderColor: subTab === t ? 'var(--primary-color)' : 'var(--border)',
+                transition: '0.2s',
+              }}>{t}</button>
+            ))}
           </div>
-
-          {subTab === 'Daftar Keterampilan' && (
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th style={{ width: 56, paddingLeft: '1.25rem' }}>NO</th>
-                    <th>NAMA KETERAMPILAN</th>
-                    <th>KATEGORI</th>
-                    <th>JUMLAH SISWA</th>
-                    <th>STATUS</th>
-                    <th style={{ textAlign: 'right', paddingRight: '1.25rem' }}>AKSI</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {paginated.length === 0 ? (
-                    <tr><td colSpan={6}>
-                      <div className="empty-state">
-                        <i className="ri-database-2-line" style={{ fontSize: '2.5rem', color: 'var(--extra-light)' }}></i>
-                        <p>Belum ada keterampilan</p>
-                      </div>
-                    </td></tr>
-                  ) : paginated.map((k, idx) => {
-                    const pct = Math.round((Number(k.jumlah_siswa) || 0) / maxSiswa * 100)
-                    return (
-                      <tr key={k.id_keterampilan}>
-                        <td style={{ color: 'var(--text-light)', fontWeight: 500, paddingLeft: '1.25rem' }}>
-                          {String((page - 1) * PER_PAGE + idx + 1).padStart(2, '0')}
-                        </td>
-                        <td style={{ fontWeight: 600 }}>{k.nama_keterampilan}</td>
-                        <td>
-                          <span style={{ padding: '3px 12px', borderRadius: 999, background: '#ede9fe', color: '#6d28d9', fontSize: '0.78rem', fontWeight: 600, letterSpacing: '0.04em' }}>
-                            {(k.kategori || '').toUpperCase()}
-                          </span>
-                        </td>
-                        <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <div style={{ flex: 1, maxWidth: 110, background: 'var(--extra-light)', borderRadius: 99, height: 7 }}>
-                              <div style={{ width: `${pct}%`, background: 'var(--primary-color)', height: '100%', borderRadius: 99 }} />
-                            </div>
-                            <span style={{ fontSize: '0.85rem', whiteSpace: 'nowrap' }}>{k.jumlah_siswa || 0} siswa</span>
-                          </div>
-                        </td>
-                        <td>
-                          <div
-                            onClick={() => toggleStatus(k.id_keterampilan, k.status)}
-                            title={k.status === 'aktif' ? 'Klik untuk nonaktifkan' : 'Klik untuk aktifkan'}
-                            style={{ width: 40, height: 22, borderRadius: 99, position: 'relative', cursor: 'pointer', background: k.status === 'aktif' ? 'var(--primary-color)' : '#d1d5db', transition: '0.3s' }}>
-                            <div style={{ position: 'absolute', top: 3, left: k.status === 'aktif' ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: '#fff', transition: '0.3s', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
-                          </div>
-                        </td>
-                        <td style={{ textAlign: 'right', paddingRight: '1.25rem' }}>
-                          <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
-                            <button onClick={() => openEdit(k)} title="Edit" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-light)', fontSize: '1.1rem', padding: '4px 6px', borderRadius: 6 }}>
-                              <i className="ri-pencil-line"></i>
-                            </button>
-                            <button onClick={() => deleteItem(k.id_keterampilan)} title="Hapus" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-light)', fontSize: '1.1rem', padding: '4px 6px', borderRadius: 6 }}>
-                              <i className="ri-delete-bin-line"></i>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.875rem 1.25rem', borderTop: '1px solid var(--border)' }}>
-                <span style={{ fontSize: '0.83rem', color: 'var(--text-light)' }}>
-                  Menampilkan {paginated.length} dari {filtered.length} keterampilan
-                </span>
-                <div style={{ display: 'flex', gap: 4 }}>
-                  <PagBtn onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}><i className="ri-arrow-left-s-line"></i></PagBtn>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-                    <PagBtn key={p} active={page === p} onClick={() => setPage(p)}>{p}</PagBtn>
-                  ))}
-                  <PagBtn onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}><i className="ri-arrow-right-s-line"></i></PagBtn>
-                </div>
-              </div>
-            </div>
-          )}
 
           {subTab === 'Daftar SLB' && (
             <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
@@ -387,46 +221,6 @@ export default function MasterData() {
             <div style={{ padding: '0.875rem 1.25rem', borderTop: '1px solid var(--border)' }}>
               <span style={{ fontSize: '0.83rem', color: 'var(--text-light)' }}>Menampilkan {filteredLogs.length} dari {MOCK_LOGS.length} log sistem terdeteksi.</span>
             </div>
-          </div>
-        </div>
-      )}
-
-      {showForm && (
-        <div className="modal-overlay" onClick={e => { if (e.target === e.currentTarget) setShowForm(false) }}>
-          <div className="modal-card">
-            <div className="modal-header">
-              <h3>{editItem ? 'Edit Keterampilan' : 'Tambah Keterampilan'}</h3>
-              <button onClick={() => setShowForm(false)}><i className="ri-close-line"></i></button>
-            </div>
-            <form onSubmit={submitForm}>
-              <div className="form-group">
-                <label>Nama Keterampilan <span style={{ color: 'var(--danger)' }}>*</span></label>
-                <input className="form-control" placeholder="Contoh: Menjahit"
-                  value={form.nama_keterampilan}
-                  onChange={e => setForm(f => ({ ...f, nama_keterampilan: e.target.value }))}
-                  required />
-              </div>
-              <div className="form-group">
-                <label>Kategori <span style={{ color: 'var(--danger)' }}>*</span></label>
-                <select className="form-control" value={form.kategori}
-                  onChange={e => setForm(f => ({ ...f, kategori: e.target.value }))} required>
-                  <option value="">-- Pilih Kategori --</option>
-                  {KATEGORI_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-              <div className="form-group">
-                <label>Deskripsi</label>
-                <textarea className="form-control" rows={3} placeholder="Deskripsi singkat keterampilan..."
-                  value={form.deskripsi}
-                  onChange={e => setForm(f => ({ ...f, deskripsi: e.target.value }))} />
-              </div>
-              <div style={{ display: 'flex', gap: '0.75rem' }}>
-                <button type="button" className="btn btn-outline" style={{ flex: 1 }} onClick={() => setShowForm(false)}>Batal</button>
-                <button type="submit" className="btn btn-primary" style={{ flex: 2 }} disabled={saving}>
-                  {saving ? 'Menyimpan...' : editItem ? 'Simpan Perubahan' : 'Tambah Keterampilan'}
-                </button>
-              </div>
-            </form>
           </div>
         </div>
       )}
