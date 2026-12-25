@@ -13,7 +13,6 @@ import Register from './pages/auth/Register'
 import GuruDashboard     from './pages/guru/Dashboard'
 import GuruSiswa         from './pages/guru/DaftarSiswa'
 import GuruProfilSiswa   from './pages/guru/ProfilSiswa'
-import GuruValidasi      from './pages/guru/ValidasiKompetensi'
 import GuruHeatmap       from './pages/guru/Heatmap'
 import GuruModul         from './pages/guru/ModulAjar'
 import GuruPengajuan     from './pages/guru/LaporanPengajuan'
@@ -79,7 +78,6 @@ export default function App() {
       <Route path="/guru/dashboard"   element={dash(<GuruDashboard />,   ['guru'])} />
       <Route path="/guru/siswa"       element={dash(<GuruSiswa />,       ['guru'])} />
       <Route path="/guru/siswa/:id"   element={dash(<GuruProfilSiswa />, ['guru'])} />
-      <Route path="/guru/validasi"    element={dash(<GuruValidasi />,    ['guru'])} />
       <Route path="/guru/heatmap"     element={dash(<GuruHeatmap />,     ['guru'])} />
       <Route path="/guru/modul"       element={dash(<GuruModul />,       ['guru'])} />
       <Route path="/guru/pengajuan"   element={dash(<GuruPengajuan />,   ['guru'])} />

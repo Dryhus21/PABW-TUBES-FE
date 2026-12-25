@@ -58,11 +58,11 @@ export default function GuruDashboard() {
           <div className="stat-label">Sesi Latihan</div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon" style={{background:'#fef3c7'}}>
-            <i className="ri-time-line" style={{color:'#d97706'}}></i>
+          <div className="stat-icon" style={{background:'#d1fae5'}}>
+            <i className="ri-shield-check-line" style={{color:'#059669'}}></i>
           </div>
-          <div className="stat-value">{stats?.menunggu_validasi ?? 0}</div>
-          <div className="stat-label">Menunggu Validasi</div>
+          <div className="stat-value">{stats?.sesi_tervalidasi ?? 0}</div>
+          <div className="stat-label">Sesi Tervalidasi</div>
         </div>
         <div className="stat-card">
           <div className="stat-icon" style={{background:'#d1fae5'}}>
@@ -111,12 +111,6 @@ export default function GuruDashboard() {
                     <i className="ri-eye-line"></i> Detail
                   </Link>
                   <Link
-                    to="/guru/validasi"
-                    className="guru-action-btn warning"
-                  >
-                    <i className="ri-shield-check-line"></i> Validasi
-                  </Link>
-                  <Link
                     to="/guru/pengajuan"
                     className="guru-action-btn success"
                   >
@@ -135,7 +129,6 @@ export default function GuruDashboard() {
           <div className="card-header"><h3>Aksi Cepat</h3></div>
           <div className="quick-actions">
             <Link to="/guru/siswa"     className="quick-action-btn"><i className="ri-group-line"></i><span>Daftar Siswa</span></Link>
-            <Link to="/guru/validasi"  className="quick-action-btn"><i className="ri-shield-check-line"></i><span>Validasi Log</span></Link>
             <Link to="/guru/heatmap"   className="quick-action-btn"><i className="ri-fire-line"></i><span>Skill Heatmap</span></Link>
             <Link to="/guru/modul"     className="quick-action-btn"><i className="ri-book-open-line"></i><span>Modul Ajar</span></Link>
             <Link to="/guru/pengajuan" className="quick-action-btn"><i className="ri-send-plane-line"></i><span>Pengajuan</span></Link>

@@ -6,7 +6,6 @@ const PAGE_TITLES = {
   // Guru
   '/guru/dashboard':  'Dashboard',
   '/guru/siswa':      'Daftar Siswa',
-  '/guru/validasi':   'Validasi Kompetensi',
   '/guru/heatmap':    'Skill Heatmap',
   '/guru/modul':      'Modul Ajar',
   '/guru/pengajuan':  'Laporan & Pengajuan',

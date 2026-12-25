@@ -5,7 +5,6 @@ const MENU = {
   guru: [
     { to: '/guru/dashboard',   icon: 'ri-dashboard-line',    label: 'Dashboard' },
     { to: '/guru/siswa',       icon: 'ri-group-line',        label: 'Daftar Siswa' },
-    { to: '/guru/validasi',    icon: 'ri-shield-check-line', label: 'Validasi Kompetensi' },
     { to: '/guru/heatmap',     icon: 'ri-fire-line',         label: 'Skill Heatmap' },
     { to: '/guru/modul',       icon: 'ri-book-open-line',    label: 'Modul Ajar' },
     { to: '/guru/pengajuan',   icon: 'ri-send-plane-line',   label: 'Laporan & Pengajuan' },
