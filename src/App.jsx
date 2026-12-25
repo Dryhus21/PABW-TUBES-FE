@@ -22,7 +22,6 @@ import OrangtDashboard   from './pages/orangtua/Dashboard'
 import OrangtAnak        from './pages/orangtua/ProfilAnak'
 import OrangtGaleri      from './pages/orangtua/Galeri'
 import OrangtModul       from './pages/orangtua/PanduanLatihan'
-import OrangtLaporan     from './pages/orangtua/LaporanMingguan'
 import OrangtAktivitas   from './pages/orangtua/LaporanAktivitas'
 import OrangtPersetujuan from './pages/orangtua/Persetujuan'
 
@@ -86,7 +85,6 @@ export default function App() {
       <Route path="/orangtua/aktivitas"   element={mobile(<OrangtAktivitas />,   ['orang_tua'])} />
       <Route path="/orangtua/galeri"      element={mobile(<OrangtGaleri />,      ['orang_tua'])} />
       <Route path="/orangtua/modul"       element={mobile(<OrangtModul />,       ['orang_tua'])} />
-      <Route path="/orangtua/laporan"     element={mobile(<OrangtLaporan />,     ['orang_tua'])} />
       <Route path="/orangtua/persetujuan" element={mobile(<OrangtPersetujuan />, ['orang_tua'])} />
 
       {/* Dinas */}

@@ -15,7 +15,6 @@ const MENU = {
     { to: '/orangtua/galeri',     icon: 'ri-image-line',          label: 'Galeri Bukti' },
     { to: '/orangtua/jalur',      icon: 'ri-route-line',          label: 'Jalur Kemandirian' },
     { to: '/orangtua/modul',      icon: 'ri-book-2-line',         label: 'Panduan Latihan' },
-    { to: '/orangtua/laporan',    icon: 'ri-file-chart-line',     label: 'Laporan Mingguan' },
     { to: '/orangtua/persetujuan',icon: 'ri-shield-user-line',    label: 'Persetujuan Data' },
   ],
   dinas: [

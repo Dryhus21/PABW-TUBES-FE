@@ -15,7 +15,6 @@ const PAGE_TITLES = {
   '/orangtua/aktivitas': 'Laporan Aktivitas',
   '/orangtua/galeri':    'Galeri Bukti',
   '/orangtua/modul':     'Panduan Latihan',
-  '/orangtua/laporan':   'Laporan Mingguan',
   '/orangtua/persetujuan': 'Persetujuan Data',
   // Dinas
   '/dinas/dashboard':   'Dashboard',
