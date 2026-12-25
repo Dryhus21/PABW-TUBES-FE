@@ -93,6 +93,7 @@ export default function DatabaseABK() {
                   <th>Nama</th>
                   <th>Kelas</th>
                   <th>Disabilitas</th>
+                  <th>Guru</th>
                   <th>Sekolah</th>
                   <th>Kota</th>
                   <th>Status</th>
@@ -101,7 +102,7 @@ export default function DatabaseABK() {
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
-                  <tr><td colSpan={7} style={{textAlign:'center', padding:'2rem', color:'var(--text-light)'}}>
+                  <tr><td colSpan={8} style={{textAlign:'center', padding:'2rem', color:'var(--text-light)'}}>
                     Tidak ada data siswa di sekolah ini
                   </td></tr>
                 ) : (
@@ -115,6 +116,7 @@ export default function DatabaseABK() {
                       </td>
                       <td>{s.kelas}</td>
                       <td><span className="badge badge-info">{s.kategori_disabilitas || '-'}</span></td>
+                      <td>{s.nama_guru || '-'}</td>
                       <td>{s.nama_sekolah}</td>
                       <td>{s.kota_kabupaten}</td>
                       <td>
