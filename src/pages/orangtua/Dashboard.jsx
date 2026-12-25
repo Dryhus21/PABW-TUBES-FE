@@ -96,21 +96,6 @@ export default function OrangtuaDashboard() {
         </div>
       )}
 
-      <div className="mobile-stats-row">
-        <div className="mobile-stat-box">
-          <div className="mobile-stat-val">{stats?.total_aktivitas ?? 0}</div>
-          <div className="mobile-stat-lbl">Aktivitas</div>
-        </div>
-        <div className="mobile-stat-box">
-          <div className="mobile-stat-val" style={{color:'var(--success)'}}>{stats?.kompetensi_tervalidasi ?? 0}</div>
-          <div className="mobile-stat-lbl">Tervalidasi</div>
-        </div>
-        <div className="mobile-stat-box">
-          <div className="mobile-stat-val" style={{color:'var(--primary-color)'}}>{stats?.total_anak ?? 0}</div>
-          <div className="mobile-stat-lbl">Anak</div>
-        </div>
-      </div>
-
       {/* Laporan 7 Hari Terakhir */}
       <div className="mobile-laporan-week">
         <i className="ri-calendar-week-line"></i> Laporan 7 Hari Terakhir
