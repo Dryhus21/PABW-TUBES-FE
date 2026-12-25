@@ -11,7 +11,6 @@ const MENU = {
   ],
   orang_tua: [
     { to: '/orangtua/dashboard',  icon: 'ri-dashboard-line',      label: 'Dashboard' },
-    { to: '/orangtua/feed',       icon: 'ri-notification-3-line', label: 'Feed Aktivitas' },
     { to: '/orangtua/anak',       icon: 'ri-user-heart-line',     label: 'Profil Anak' },
     { to: '/orangtua/galeri',     icon: 'ri-image-line',          label: 'Galeri Bukti' },
     { to: '/orangtua/jalur',      icon: 'ri-route-line',          label: 'Jalur Kemandirian' },

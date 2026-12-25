@@ -5,7 +5,6 @@ import { useAuth } from '../context/AuthContext'
 const DRAWER_ITEMS = [
   { to: '/orangtua/dashboard',  icon: 'ri-home-5-line',         label: 'Beranda' },
   { to: '/orangtua/anak',       icon: 'ri-user-heart-line',     label: 'Profil Anak' },
-  { to: '/orangtua/feed',       icon: 'ri-notification-3-line', label: 'Feed Aktivitas' },
   { to: '/orangtua/galeri',     icon: 'ri-image-line',          label: 'Galeri Bukti' },
   { to: '/orangtua/modul',      icon: 'ri-book-2-line',         label: 'Panduan Latihan' },
   { to: '/orangtua/laporan',    icon: 'ri-file-chart-line',     label: 'Laporan Mingguan' },
@@ -29,7 +28,6 @@ export default function MobileLayout({ children }) {
   const PAGE_TITLES = {
     '/orangtua/dashboard':   'Beranda',
     '/orangtua/anak':        'Profil Anak',
-    '/orangtua/feed':        'Feed Aktivitas',
     '/orangtua/aktivitas':   'Laporan Aktivitas',
     '/orangtua/galeri':      'Galeri Bukti',
     '/orangtua/modul':       'Panduan Latihan',

@@ -78,7 +78,6 @@ export default function OrangtuaDashboard() {
           { to:'/orangtua/modul',     icon:'ri-book-2-fill',        label:'Panduan Latihan',    color:'#d97706', bg:'#fef3c7' },
           { to:'/orangtua/anak',      icon:'ri-user-heart-fill',    label:'Profil Anak',        color:'#0891b2', bg:'#cffafe' },
           { to:'/orangtua/persetujuan', icon:'ri-shield-user-fill', label:'Persetujuan Data',   color:'#be185d', bg:'#fce7f3' },
-          { to:'/orangtua/feed',      icon:'ri-notification-3-fill',label:'Feed Aktivitas',     color:'#2563eb', bg:'#dbeafe' },
           { to:'/orangtua/galeri',    icon:'ri-image-fill',         label:'Galeri Bukti',       color:'#7c3aed', bg:'#ede9fe' },
         ].map(m => (
           <Link key={m.to} to={m.to} className="mobile-menu-item">
@@ -105,7 +104,7 @@ export default function OrangtuaDashboard() {
             </div>
             <div className="mobile-recent-info">
               <div className="mobile-recent-title">Lihat semua aktivitas</div>
-              <div className="mobile-recent-sub">Feed & galeri bukti perkembangan anak</div>
+              <div className="mobile-recent-sub">Laporan aktivitas & galeri bukti perkembangan anak</div>
             </div>
             <i className="ri-arrow-right-s-line" style={{color:'var(--text-light)'}}></i>
           </Link>

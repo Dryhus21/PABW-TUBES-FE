@@ -20,7 +20,6 @@ import GuruPengajuan     from './pages/guru/LaporanPengajuan'
 // Orang Tua
 import OrangtDashboard   from './pages/orangtua/Dashboard'
 import OrangtAnak        from './pages/orangtua/ProfilAnak'
-import OrangtFeed        from './pages/orangtua/Feed'
 import OrangtGaleri      from './pages/orangtua/Galeri'
 import OrangtModul       from './pages/orangtua/PanduanLatihan'
 import OrangtLaporan     from './pages/orangtua/LaporanMingguan'
@@ -84,7 +83,6 @@ export default function App() {
       {/* Orang Tua — Mobile Layout */}
       <Route path="/orangtua/dashboard"   element={mobile(<OrangtDashboard />,   ['orang_tua'])} />
       <Route path="/orangtua/anak"        element={mobile(<OrangtAnak />,        ['orang_tua'])} />
-      <Route path="/orangtua/feed"        element={mobile(<OrangtFeed />,        ['orang_tua'])} />
       <Route path="/orangtua/aktivitas"   element={mobile(<OrangtAktivitas />,   ['orang_tua'])} />
       <Route path="/orangtua/galeri"      element={mobile(<OrangtGaleri />,      ['orang_tua'])} />
       <Route path="/orangtua/modul"       element={mobile(<OrangtModul />,       ['orang_tua'])} />

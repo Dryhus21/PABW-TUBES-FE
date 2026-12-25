@@ -12,7 +12,6 @@ const PAGE_TITLES = {
   // Orang Tua
   '/orangtua/dashboard': 'Beranda',
   '/orangtua/anak':      'Profil Anak',
-  '/orangtua/feed':      'Feed Aktivitas',
   '/orangtua/aktivitas': 'Laporan Aktivitas',
   '/orangtua/galeri':    'Galeri Bukti',
   '/orangtua/modul':     'Panduan Latihan',
