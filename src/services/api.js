@@ -1,6 +1,7 @@
 import axios from 'axios'
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000'
+const isLocalHost = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname)
+const API_BASE = import.meta.env.VITE_API_BASE || (isLocalHost ? 'http://localhost:8000' : 'https://pabw-tubes-be.vercel.app')
 
 const api = axios.create({
   baseURL: API_BASE,
