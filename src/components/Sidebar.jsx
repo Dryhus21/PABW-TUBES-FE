@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { featureMenu } from '../features'
 
 const MENU = {
   guru: [
@@ -36,7 +37,7 @@ export default function Sidebar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   if (!user) return null
-  const items = MENU[user.role] || []
+  const items = [...(MENU[user.role] || []), ...featureMenu(user.role)]
   const roleLabel = ROLE_LABEL[user.role] || user.role
 
   return (

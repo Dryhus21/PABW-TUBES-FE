@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { featureMenu } from '../features'
 
 const DRAWER_ITEMS = [
   { to: '/orangtua/dashboard',  icon: 'ri-home-5-line',         label: 'Beranda' },
@@ -63,7 +64,7 @@ export default function MobileLayout({ children }) {
         </div>
 
         <nav className="mobile-drawer-nav">
-          {DRAWER_ITEMS.map(item => (
+          {[...DRAWER_ITEMS, ...featureMenu('orang_tua')].map(item => (
             <NavLink
               key={item.to}
               to={item.to}
