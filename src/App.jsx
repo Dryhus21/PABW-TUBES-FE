@@ -4,6 +4,7 @@ import DashboardLayout from './layouts/DashboardLayout'
 import MobileLayout from './layouts/MobileLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import { useAuth } from './context/AuthContext'
+import { featureRoutes } from './features'
 
 import Landing from './pages/Landing'
 import Login from './pages/auth/Login'
@@ -97,6 +98,15 @@ export default function App() {
       <Route path="/dinas/peta"            element={dash(<DinasPeta />,      ['dinas'])} />
       <Route path="/dinas/master"          element={dash(<DinasMaster />,    ['dinas'])} />
       <Route path="/dinas/sekolah"         element={dash(<DinasSekolah />,   ['dinas'])} />
+
+      {/* Modul baru (Fase 0) */}
+      {featureRoutes.map((r) => (
+        <Route
+          key={r.path}
+          path={r.path}
+          element={r.layout === 'mobile' ? mobile(r.element, r.roles) : dash(r.element, r.roles)}
+        />
+      ))}
 
       {/* Redirect role */}
       <Route path="/guru"     element={<Navigate to="/guru/dashboard" replace />} />
