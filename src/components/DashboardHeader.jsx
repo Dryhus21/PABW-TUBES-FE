@@ -1,21 +1,13 @@
-import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useLocation } from 'react-router-dom'
+import { IconButton } from './ui'
+import { features } from '../features'
 
 const PAGE_TITLES = {
-  // Guru
   '/guru/dashboard':  'Dashboard',
   '/guru/siswa':      'Daftar Siswa',
   '/guru/heatmap':    'Skill Heatmap',
   '/guru/modul':      'Modul Ajar',
   '/guru/pengajuan':  'Laporan & Pengajuan',
-  // Orang Tua
-  '/orangtua/dashboard': 'Beranda',
-  '/orangtua/anak':      'Profil Anak',
-  '/orangtua/aktivitas': 'Laporan Aktivitas',
-  '/orangtua/galeri':    'Galeri Bukti',
-  '/orangtua/modul':     'Panduan Latihan',
-  // Dinas
   '/dinas/dashboard':   'Dashboard',
   '/dinas/peta':        'Peta Sebaran ABK',
   '/dinas/siswa':       'Database ABK',
@@ -28,33 +20,22 @@ const PAGE_TITLES = {
   '/dinas/sekolah':     'Daftar Sekolah',
 }
 
-export default function DashboardHeader() {
-  const { user } = useAuth()
-  const location = useLocation()
-  const navigate = useNavigate()
-  const [search, setSearch] = useState('')
+const today = () => new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
-  const pageTitle = PAGE_TITLES[location.pathname]
+// Bilah atas. Judul besar halaman ditulis di halaman itu sendiri lewat <PageHeader>.
+export default function DashboardHeader({ onMenu }) {
+  const location = useLocation()
+  const title = PAGE_TITLES[location.pathname]
     || Object.entries(PAGE_TITLES).find(([k]) => location.pathname.startsWith(k + '/'))?.[1]
+    || features.flatMap(f => Object.values(f.menu || {}).flat()).find(m => location.pathname.startsWith(m.to))?.label
     || 'InkluSkill'
 
   return (
-    <header className="dashboard-header">
-      <h1 style={{fontSize:'1.25rem', fontWeight:600, color:'#262626', margin:0}}>{pageTitle}</h1>
-
-      <div style={{display:'flex', alignItems:'center', gap:16}}>
-        <div className="dashboard-search">
-          <i className="ri-search-line" style={{color:'#94a3b8', fontSize:'0.875rem', flexShrink:0}}></i>
-          <input
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Cari siswa atau modul..."
-          />
-        </div>
-        <div className="dashboard-avatar" title={user?.name} onClick={() => navigate(user ? (user.role === 'orang_tua' ? '/orangtua/dashboard' : `/${user.role}/dashboard`) : '/login')}>
-          {user?.name?.charAt(0).toUpperCase()}
-        </div>
-      </div>
+    <header className="ik-topbar">
+      <IconButton className="ik-topbar__menu" icon="ri-menu-line" label="Buka menu" onClick={onMenu} />
+      <div className="ik-topbar__title">{title}</div>
+      <div className="ik-topbar__date">{today()}</div>
+      <IconButton icon="ri-notification-3-line" label="Notifikasi" outline />
     </header>
   )
 }
