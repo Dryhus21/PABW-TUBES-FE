@@ -5,6 +5,9 @@ import MobileLayout from './layouts/MobileLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import { useAuth } from './context/AuthContext'
 import { featureRoutes } from './features'
+import UiKit from './pages/UiKit'
+import ContohHalamanDaftar from './components/ui/contoh/ContohHalamanDaftar'
+import ContohBerandaHP from './components/ui/contoh/ContohBerandaHP'
 
 import Landing from './pages/Landing'
 import Login from './pages/auth/Login'
@@ -107,6 +110,13 @@ export default function App() {
           element={r.layout === 'mobile' ? mobile(r.element, r.roles) : dash(r.element, r.roles)}
         />
       ))}
+
+      {/* Galeri UI kit, hanya saat npm run dev */}
+      {import.meta.env.DEV && <>
+        <Route path="/ui-kit" element={<UiKit />} />
+        <Route path="/ui-kit/contoh" element={<DashboardLayout demoUser={{ name: 'Ahmad Fauzi', role: 'dinas' }}><ContohHalamanDaftar /></DashboardLayout>} />
+        <Route path="/ui-kit/contoh-hp" element={<MobileLayout demoUser={{ name: 'Siti Aminah', role: 'orang_tua' }}><ContohBerandaHP /></MobileLayout>} />
+      </>}
 
       {/* Redirect role */}
       <Route path="/guru"     element={<Navigate to="/guru/dashboard" replace />} />

@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { Alert, Button, Segmented, TextField } from '../../components/ui'
 
 const ROLES = [
   { value: 'guru',      label: 'Guru SLB' },
-  { value: 'orang_tua', label: 'Orang Tua / Wali' },
-  { value: 'dinas',     label: 'Dinas / Instansi' },
+  { value: 'orang_tua', label: 'Orang Tua' },
+  { value: 'dinas',     label: 'Disnaker' },
 ]
 
 const ROLE_REDIRECT = {
@@ -14,14 +15,20 @@ const ROLE_REDIRECT = {
   dinas:     '/dinas/dashboard',
 }
 
+const POINTS = [
+  { icon: 'ri-user-star-line', title: 'Profil dan asesmen ABK', text: 'Minat, kemampuan, dan kebutuhan akomodasi tercatat rapi.' },
+  { icon: 'ri-shield-check-line', title: 'Kompetensi terverifikasi', text: 'Bukti keterampilan divalidasi Dinas Ketenagakerjaan.' },
+  { icon: 'ri-briefcase-4-line', title: 'Penyaluran kerja inklusif', text: 'Kandidat dicocokkan dengan lowongan mitra industri.' },
+]
+
 export default function Login() {
   const { login } = useAuth()
-  const navigate  = useNavigate()
-  const [form, setForm]     = useState({ email: '', password: '', role: 'guru' })
-  const [error, setError]   = useState('')
+  const navigate = useNavigate()
+  const [form, setForm] = useState({ email: '', password: '', role: 'guru' })
+  const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handle = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
+  const set = (name, value) => setForm(f => ({ ...f, [name]: value }))
 
   const submit = async e => {
     e.preventDefault()
@@ -31,67 +38,54 @@ export default function Login() {
       const u = await login(form.email, form.password, form.role)
       navigate(ROLE_REDIRECT[u.role] || '/')
     } catch (err) {
-      setError(err.response?.data?.message || 'Login gagal, periksa email dan password')
+      setError(err.response?.data?.message || 'Email atau kata sandi salah. Periksa kembali lalu coba lagi.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div className="auth-logo">
-          <img src="/assets/Logo Vector InkluSkill.png" alt="InkluSkill" style={{height:48}} />
-        </div>
-        <h2 className="auth-title">Masuk ke InkluSkill</h2>
-        <p className="auth-subtitle">Platform pelatihan vokasional untuk ABK</p>
+    <div className="ik-root ik-auth">
+      <div className="ik-auth__frame">
+        <section className="ik-auth__brand" aria-label="Tentang InkluSkill">
+          <div className="ik-auth__brand-logo">
+            <img src="/assets/Logo Vector InkluSkill.png" alt="InkluSkill" />
+          </div>
+          <div>
+            <h1 className="ik-auth__headline">Belajar, berlatih, dan berdaya bersama.</h1>
+            <p className="ik-auth__lead">Sistem informasi pelatihan vokasional dan penyaluran kerja bagi anak berkebutuhan khusus.</p>
+          </div>
+          <ul className="ik-auth__points">
+            {POINTS.map(p => (
+              <li key={p.title}>
+                <i className={p.icon} aria-hidden="true" />
+                <span><b>{p.title}</b>{p.text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-        {error && <div className="alert alert-danger">{error}</div>}
-
-        <form onSubmit={submit}>
-          <div className="form-group">
-            <label>Masuk sebagai</label>
-            <div className="role-selector">
-              {ROLES.map(r => (
-                <label key={r.value} className={`role-option ${form.role === r.value ? 'active' : ''}`}>
-                  <input
-                    type="radio" name="role" value={r.value}
-                    checked={form.role === r.value}
-                    onChange={handle}
-                    style={{display:'none'}}
-                  />
-                  {r.label}
-                </label>
-              ))}
-            </div>
+        <section className="ik-auth__card">
+          <div>
+            <h2 className="ik-auth__title">Masuk</h2>
+            <p className="ik-auth__subtitle">Pilih peran, lalu masukkan akun Anda.</p>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              id="email" name="email" type="email"
-              className="form-control" placeholder="email@contoh.com"
-              value={form.email} onChange={handle} required
-            />
-          </div>
+          <Segmented label="Masuk sebagai" options={ROLES} value={form.role} onChange={v => set('role', v)} block />
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password" name="password" type="password"
-              className="form-control" placeholder="Minimal 6 karakter"
-              value={form.password} onChange={handle} required
-            />
-          </div>
+          {error && <Alert tone="danger">{error}</Alert>}
 
-          <button type="submit" className="btn btn-primary" style={{width:'100%'}} disabled={loading}>
-            {loading ? 'Memuat...' : 'Masuk'}
-          </button>
-        </form>
+          <form onSubmit={submit} className="ik-stack" noValidate>
+            <TextField label="Email" type="email" icon="ri-mail-line" autoComplete="email" placeholder="nama@instansi.go.id"
+              value={form.email} onChange={e => set('email', e.target.value)} required />
+            <TextField label="Kata sandi" type="password" icon="ri-lock-2-line" autoComplete="current-password" placeholder="Masukkan kata sandi"
+              value={form.password} onChange={e => set('password', e.target.value)} required />
+            <Button type="submit" size="lg" block loading={loading}>Masuk</Button>
+          </form>
 
-        <p className="auth-footer">
-          Belum punya akun? <Link to="/register">Daftar sekarang</Link>
-        </p>
+          <p className="ik-auth__foot">Akun dibuat oleh sekolah atau Dinas Ketenagakerjaan. Belum menerima undangan? Hubungi sekolah Anda.</p>
+          <p className="ik-auth__copy">&copy; {new Date().getFullYear()} InkluSkill</p>
+        </section>
       </div>
     </div>
   )
