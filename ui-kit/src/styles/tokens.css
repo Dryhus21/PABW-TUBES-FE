@@ -1,0 +1,111 @@
+/*
+ * Token desain InkluSkill.
+ * Semua warna, jarak, radius, dan bayangan di komponen baru mengambil nilai dari sini.
+ * Jangan menulis warna hex langsung di komponen atau halaman. Pakai var(--ik-...).
+ */
+:root {
+  /* Warna utama InkluSkill (ungu-indigo) */
+  --ik-primary-50: #f4f3fb;
+  --ik-primary-100: #e8e7f6;
+  --ik-primary-200: #d4d3ee;
+  --ik-primary-300: #b3b1dd;
+  --ik-primary-400: #8e8bcb;
+  --ik-primary-500: #6a67b8;
+  --ik-primary-600: #524fa1; /* warna utama */
+  --ik-primary-700: #433f8a;
+  --ik-primary-800: #35326e;
+  --ik-primary-900: #25234d;
+
+  /* Aksen oranye InkluSkill: hanya untuk penanda kecil, bukan tombol utama */
+  --ik-accent-50: #fff3ec;
+  --ik-accent-100: #ffe2d2;
+  --ik-accent-500: #fa6021;
+  --ik-accent-700: #c2410c; /* dipakai bila aksen berupa teks */
+
+  /* Netral, sedikit bernuansa lavender supaya serasi dengan warna utama */
+  --ik-gray-0: #ffffff;
+  --ik-gray-50: #f7f7fb;
+  --ik-gray-100: #efeef5;
+  --ik-gray-200: #e4e3ee;
+  --ik-gray-300: #cfcddc;
+  --ik-gray-400: #a3a1b5;
+  --ik-gray-500: #6f6d85; /* teks sekunder, kontras AA di atas putih */
+  --ik-gray-600: #55536b;
+  --ik-gray-700: #3f3d56;
+  --ik-gray-900: #1f1d36; /* teks utama */
+
+  /* Warna status */
+  --ik-success: #157f4f;
+  --ik-success-bg: #e3f5ec;
+  --ik-warning: #8a5a00;
+  --ik-warning-bg: #fff3d6;
+  --ik-danger: #c42b2b;
+  --ik-danger-bg: #fde8e8;
+  --ik-info: #2459a8;
+  --ik-info-bg: #e6eefb;
+  --ik-neutral: #55536b;
+  --ik-neutral-bg: #efeef5;
+
+  /* Peran pakai nama, bukan warna */
+  --ik-text: var(--ik-gray-900);
+  --ik-text-muted: var(--ik-gray-500);
+  --ik-text-soft: var(--ik-gray-600);
+  --ik-text-on-primary: #ffffff;
+  --ik-border: var(--ik-gray-200);
+  --ik-border-strong: var(--ik-gray-300);
+  --ik-surface: #ffffff;
+  --ik-surface-muted: var(--ik-gray-50);
+  --ik-page:
+    radial-gradient(42rem 30rem at 100% -10%, rgb(82 79 161 / 9%), transparent 70%),
+    radial-gradient(36rem 28rem at -10% 20%, rgb(84 160 176 / 7%), transparent 70%),
+    linear-gradient(180deg, #f6f6fb, #f3f3f8);
+
+  /* Kaca: hanya untuk sidebar, bilah atas, dan panel. Kartu data tetap padat. */
+  --ik-glass: rgb(255 255 255 / 72%);
+  --ik-glass-border: rgb(255 255 255 / 85%);
+  --ik-glass-blur: blur(18px) saturate(160%);
+
+  /* Tipografi */
+  --ik-font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --ik-text-xs: 0.75rem;   /* 12 */
+  --ik-text-sm: 0.875rem;  /* 14 */
+  --ik-text-md: 0.9375rem; /* 15, ukuran dasar */
+  --ik-text-lg: 1.0625rem; /* 17 */
+  --ik-text-xl: 1.25rem;   /* 20 */
+  --ik-text-2xl: 1.5rem;   /* 24 */
+  --ik-text-3xl: 1.875rem; /* 30 */
+
+  /* Jarak (kelipatan 4) */
+  --ik-space-1: 4px;
+  --ik-space-2: 8px;
+  --ik-space-3: 12px;
+  --ik-space-4: 16px;
+  --ik-space-5: 20px;
+  --ik-space-6: 24px;
+  --ik-space-8: 32px;
+  --ik-space-10: 40px;
+
+  /* Radius */
+  --ik-radius-sm: 8px;
+  --ik-radius-md: 12px;
+  --ik-radius-lg: 18px;
+  --ik-radius-xl: 24px;
+  --ik-radius-pill: 999px;
+
+  /* Bayangan */
+  --ik-shadow-sm: 0 1px 2px rgb(31 29 54 / 6%);
+  --ik-shadow-md: 0 4px 16px rgb(31 29 54 / 7%), 0 1px 2px rgb(31 29 54 / 5%);
+  --ik-shadow-lg: 0 18px 48px rgb(37 35 77 / 16%);
+
+  /* Fokus keyboard: wajib terlihat */
+  --ik-focus: 0 0 0 3px rgb(82 79 161 / 35%);
+
+  --ik-sidebar-w: 264px;
+  --ik-topbar-h: 64px;
+  --ik-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ik-ease: linear; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
