@@ -1,93 +1,77 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { featureMenu } from '../features'
+import { Avatar, IconButton } from '../components/ui'
 
-const DRAWER_ITEMS = [
-  { to: '/orangtua/dashboard',  icon: 'ri-home-5-line',         label: 'Beranda' },
-  { to: '/orangtua/anak',       icon: 'ri-user-heart-line',     label: 'Profil Anak' },
-  { to: '/orangtua/galeri',     icon: 'ri-image-line',          label: 'Galeri Bukti' },
-  { to: '/orangtua/modul',      icon: 'ri-book-2-line',         label: 'Panduan Latihan' },
+const MENU = [
+  { to: '/orangtua/dashboard', icon: 'ri-home-5-line',      label: 'Beranda' },
+  { to: '/orangtua/anak',      icon: 'ri-user-heart-line',  label: 'Profil Anak' },
+  { to: '/orangtua/aktivitas', icon: 'ri-file-list-3-line', label: 'Laporan Aktivitas' },
+  { to: '/orangtua/galeri',    icon: 'ri-image-line',       label: 'Galeri Bukti' },
+  { to: '/orangtua/modul',     icon: 'ri-book-2-line',      label: 'Panduan Latihan' },
 ]
 
-export default function MobileLayout({ children }) {
-  const { user, logout } = useAuth()
+// Kerangka untuk orang tua: bilah atas dengan menu hamburger, isi halaman selebar layar HP.
+export default function MobileLayout({ children, demoUser }) {
+  const auth = useAuth()
+  const user = demoUser || auth.user
   const navigate = useNavigate()
   const location = useLocation()
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+  useEffect(() => { setOpen(false) }, [location.pathname])
+  useEffect(() => {
+    if (!open) return
+    const onKey = e => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
 
-  useEffect(() => { setDrawerOpen(false) }, [location.pathname])
-
-  const handleLogout = () => {
-    setDrawerOpen(false)
-    logout()
-    navigate('/login')
-  }
-
-  const PAGE_TITLES = {
-    '/orangtua/dashboard':   'Beranda',
-    '/orangtua/anak':        'Profil Anak',
-    '/orangtua/aktivitas':   'Laporan Aktivitas',
-    '/orangtua/galeri':      'Galeri Bukti',
-    '/orangtua/modul':       'Panduan Latihan',
-  }
-  const pageTitle = PAGE_TITLES[location.pathname] || 'InkluSkill'
+  const items = [...MENU, ...featureMenu('orang_tua')]
+  const beranda = location.pathname === '/orangtua/dashboard' || location.pathname.startsWith('/ui-kit')
+  const title = items.find(m => location.pathname === m.to || location.pathname.startsWith(m.to + '/'))?.label || 'InkluSkill'
 
   return (
-    <div className="mobile-app">
-      <header className="mobile-header">
-        <div className="mobile-header-left">
-          <img src="/assets/Logo Vector InkluSkill.png" alt="InkluSkill" className="mobile-logo" />
+    <div className={`ik-root ik-mobile ${open ? 'is-nav-open' : ''}`}>
+      <header className="ik-mobile__top">
+        <IconButton icon="ri-menu-line" label="Buka menu" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="ik-drawer" />
+        <div className="ik-mobile__title">
+          {beranda ? <img src="/assets/Logo Vector InkluSkill.png" alt="InkluSkill" /> : title}
         </div>
-        <div className="mobile-header-title">{pageTitle}</div>
-        <button className="mobile-hamburger" onClick={() => setDrawerOpen(true)} aria-label="Menu">
-          <i className="ri-menu-line"></i>
-        </button>
+        <IconButton icon="ri-notification-3-line" label="Notifikasi" />
       </header>
 
-      {drawerOpen && (
-        <div className="mobile-drawer-overlay" onClick={() => setDrawerOpen(false)} style={{zIndex: 200}} />
-      )}
-
-      <div className={`mobile-drawer ${drawerOpen ? 'open' : ''}`} style={{zIndex: 300}}>
-        <div className="mobile-drawer-header">
-          <div className="mobile-drawer-user">
-            <div className="mobile-drawer-avatar">{user?.name?.charAt(0).toUpperCase()}</div>
-            <div>
-              <div className="mobile-drawer-name">{user?.name}</div>
-              <div className="mobile-drawer-role">Orang Tua / Wali</div>
-            </div>
+      <div className="ik-scrim" onClick={() => setOpen(false)} />
+      <aside id="ik-drawer" className="ik-sidebar ik-drawer" aria-label="Menu" aria-hidden={!open}>
+        <div className="ik-drawer__head">
+          <div className="ik-sidebar__brand" style={{ padding: 0 }}>
+            <img src="/assets/Logo Vector InkluSkill.png" alt="InkluSkill" />
+            <div className="ik-sidebar__brand-sub">Belajar, Berlatih, Berdaya</div>
           </div>
-          <button className="mobile-drawer-close" onClick={() => setDrawerOpen(false)}>
-            <i className="ri-close-line"></i>
-          </button>
+          <IconButton icon="ri-close-line" label="Tutup menu" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} />
         </div>
 
-        <nav className="mobile-drawer-nav">
-          {[...DRAWER_ITEMS, ...featureMenu('orang_tua')].map(item => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              onClick={() => setDrawerOpen(false)}
-              className={({ isActive }) => `mobile-drawer-link ${isActive ? 'active' : ''}`}
-            >
-              <i className={item.icon}></i>
-              <span>{item.label}</span>
+        <nav className="ik-nav">
+          {items.map(it => (
+            <NavLink key={it.to} to={it.to} tabIndex={open ? 0 : -1}
+              className={({ isActive }) => `ik-nav__link ${isActive ? 'active' : ''}`}>
+              <i className={it.icon} aria-hidden="true" />
+              <span>{it.label}</span>
             </NavLink>
           ))}
         </nav>
 
-        <button
-          className="mobile-drawer-logout"
-          onClick={(e) => { e.stopPropagation(); handleLogout() }}
-          type="button"
-        >
-          <i className="ri-logout-box-line"></i>
-          <span>Keluar</span>
-        </button>
-      </div>
+        <div className="ik-sidebar__user">
+          <Avatar name={user?.name} size="sm" />
+          <div className="ik-sidebar__user-main">
+            <div className="ik-sidebar__user-name">{user?.name}</div>
+            <div className="ik-sidebar__user-role">Orang Tua / Wali</div>
+          </div>
+          <IconButton icon="ri-logout-box-r-line" label="Keluar" tabIndex={open ? 0 : -1} onClick={() => { auth.logout(); navigate('/login') }} />
+        </div>
+      </aside>
 
-      <main className="mobile-main" style={{paddingBottom:'1rem'}}>{children}</main>
+      <main className="ik-mobile__main">{children}</main>
     </div>
   )
 }
