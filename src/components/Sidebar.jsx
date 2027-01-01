@@ -1,7 +1,9 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { featureMenu } from '../features'
+import { Avatar, IconButton } from './ui'
 
+// Menu halaman lama. Akan dihapus bertahap saat halaman modul baru sudah jadi (Fase 3).
 const MENU = {
   guru: [
     { to: '/guru/dashboard',   icon: 'ri-dashboard-line',    label: 'Dashboard' },
@@ -14,7 +16,6 @@ const MENU = {
     { to: '/orangtua/dashboard',  icon: 'ri-dashboard-line',      label: 'Dashboard' },
     { to: '/orangtua/anak',       icon: 'ri-user-heart-line',     label: 'Profil Anak' },
     { to: '/orangtua/galeri',     icon: 'ri-image-line',          label: 'Galeri Bukti' },
-    { to: '/orangtua/jalur',      icon: 'ri-route-line',          label: 'Jalur Kemandirian' },
     { to: '/orangtua/modul',      icon: 'ri-book-2-line',         label: 'Panduan Latihan' },
   ],
   dinas: [
@@ -31,56 +32,44 @@ const MENU = {
   ],
 }
 
-const ROLE_LABEL = { guru: 'Guru SLB', orang_tua: 'Orang Tua / Wali', dinas: 'Dinas Ketenagakerjaan' }
+export const ROLE_LABEL = { guru: 'Guru / Terapis SLB', orang_tua: 'Orang Tua / Wali', dinas: 'Dinas Ketenagakerjaan' }
 
-export default function Sidebar() {
-  const { user, logout } = useAuth()
+export default function Sidebar({ user: userProp, onNavigate }) {
+  const auth = useAuth()
+  const user = userProp || auth.user
   const navigate = useNavigate()
   if (!user) return null
-  const items = [...(MENU[user.role] || []), ...featureMenu(user.role)]
-  const roleLabel = ROLE_LABEL[user.role] || user.role
+  const lama = MENU[user.role] || []
+  const modul = featureMenu(user.role)
+
+  const link = it => (
+    <NavLink key={it.to} to={it.to} onClick={onNavigate} className={({ isActive }) => `ik-nav__link ${isActive ? 'active' : ''}`}>
+      <i className={it.icon} aria-hidden="true" />
+      <span>{it.label}</span>
+    </NavLink>
+  )
 
   return (
-    <aside className="sidebar">
-      <div className="sidebar-logo">
-        <div className="sidebar-logo-inner">
-          <img src="/assets/Logo Vector InkluSkill.png" alt="InkluSkill" />
-        </div>
+    <aside className="ik-sidebar" aria-label="Navigasi utama">
+      <div className="ik-sidebar__brand">
+        <img src="/assets/Logo Vector InkluSkill.png" alt="InkluSkill" />
+        <div className="ik-sidebar__brand-sub">Belajar, Berlatih, Berdaya</div>
       </div>
 
-      <nav>
-        {items.map(it => (
-          <NavLink
-            key={it.to}
-            to={it.to}
-            className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-          >
-            <i className={it.icon}></i>
-            <span>{it.label}</span>
-          </NavLink>
-        ))}
+      <nav className="ik-nav">
+        {modul.length > 0 && <div className="ik-nav__label">Modul</div>}
+        {modul.map(link)}
+        {lama.length > 0 && <div className="ik-nav__label">Halaman lama</div>}
+        {lama.map(link)}
       </nav>
 
-      <div className="sidebar-profile">
-        <div className="sidebar-profile-card">
-          <div className="sidebar-profile-avatar">
-            {user.name?.charAt(0).toUpperCase()}
-          </div>
-          <div className="sidebar-profile-text">
-            <div className="sidebar-profile-name">{user.name}</div>
-            <div className="sidebar-profile-role">{roleLabel}</div>
-          </div>
+      <div className="ik-sidebar__user">
+        <Avatar name={user.name} size="sm" />
+        <div className="ik-sidebar__user-main">
+          <div className="ik-sidebar__user-name">{user.name}</div>
+          <div className="ik-sidebar__user-role">{ROLE_LABEL[user.role] || user.role}</div>
         </div>
-      </div>
-
-      <div className="sidebar-logout-section">
-        <button
-          className="sidebar-logout-btn"
-          onClick={() => { logout(); navigate('/login') }}
-        >
-          <i className="ri-logout-box-line"></i>
-          <span>Keluar</span>
-        </button>
+        <IconButton icon="ri-logout-box-r-line" label="Keluar" onClick={() => { auth.logout(); navigate('/login') }} />
       </div>
     </aside>
   )
