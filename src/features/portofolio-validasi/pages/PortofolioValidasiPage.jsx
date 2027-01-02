@@ -1,20 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Card, EmptyState, ErrorState, PageHeader, SelectField, Skeleton } from '../../../components/ui'
-import { useAuth } from '../../../context/AuthContext'
 import { ambilPortofolio, daftarAbk, pesanError } from '../api'
 import KartuPortofolio from '../components/KartuPortofolio'
 import KartuBukti from '../components/KartuBukti'
 
 export default function PortofolioValidasiPage() {
-  const { user } = useAuth()
-  // Tampilan Disnaker dan orang tua dibuat di tahap berikutnya.
-  if (user?.role !== 'guru') {
-    return <EmptyState title="Halaman sedang disiapkan" text="Halaman ini dikerjakan di tahap berikutnya." />
-  }
-  return <HalamanGuru />
-}
-
-function HalamanGuru() {
   const [abk, setAbk] = useState([])
   const [idAbk, setIdAbk] = useState('')
   const [portofolio, setPortofolio] = useState(null)
