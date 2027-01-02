@@ -1,8 +1,42 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Card, EmptyState, ErrorState, PageHeader, SelectField, Skeleton } from '../../../components/ui'
+import { ambilPortofolio, daftarAbk, pesanError } from '../api'
+import KartuPortofolio from '../components/KartuPortofolio'
+import KartuBukti from '../components/KartuBukti'
+
 export default function PortofolioValidasiPage() {
+  const [abk, setAbk] = useState([])
+  const [idAbk, setIdAbk] = useState('')
+  const [portofolio, setPortofolio] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => { daftarAbk().then(setAbk).catch(err => setError(pesanError(err))) }, [])
+
+  const muat = useCallback(() => {
+    setPortofolio(null); setError('')
+    if (!idAbk) return
+    ambilPortofolio(idAbk).then(res => setPortofolio(res.data.data)).catch(err => setError(pesanError(err)))
+  }, [idAbk])
+  useEffect(muat, [muat])
+
   return (
-    <div style={{ padding: 24 }}>
-      <h1>Portofolio dan Validasi Kompetensi</h1>
-      <p>Halaman modul PortofolioValidasi (UC-06, UC-08, UC-09) belum dibuat.</p>
-    </div>
+    <>
+      <PageHeader title="Portofolio dan validasi" description="Kelola bukti kompetensi siswa dan ajukan validasinya." />
+      <div className="ik-stack">
+        <Card padded>
+          <SelectField label="Siswa" placeholder="Pilih siswa" options={abk.map(a => ({ value: a.id_abk, label: a.nama }))}
+            value={idAbk} onChange={e => setIdAbk(e.target.value)} />
+        </Card>
+        {error && <ErrorState text={error} onRetry={idAbk ? muat : undefined} />}
+        {!idAbk && !error && <EmptyState title="Pilih siswa" text="Portofolio tampil setelah siswa dipilih." />}
+        {idAbk && !portofolio && !error && <Skeleton height={200} />}
+        {portofolio && (
+          <>
+            <KartuPortofolio data={portofolio} />
+            <KartuBukti key={idAbk} idAbk={idAbk} riwayat={portofolio.riwayat_pelatihan} />
+          </>
+        )}
+      </div>
+    </>
   )
 }
