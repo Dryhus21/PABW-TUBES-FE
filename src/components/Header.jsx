@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import ModalKeluar from './ModalKeluar'
 
 export default function Header({ transparent = false }) {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [keluarOpen, setKeluarOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
-  const handleLogout = () => { closeDrawer(); logout(); navigate('/') }
+  const handleLogout = () => { closeDrawer(); setKeluarOpen(true) }
   const closeDrawer = () => setDrawerOpen(false)
 
   const isTransparent = transparent && location.pathname === '/'
@@ -159,6 +161,7 @@ export default function Header({ transparent = false }) {
           )}
         </div>
       </aside>
+      <ModalKeluar open={keluarOpen} onClose={() => setKeluarOpen(false)} tujuan="/" />
     </>
   )
 }

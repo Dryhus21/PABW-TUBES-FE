@@ -58,7 +58,7 @@ export default function JadwalTab({ user }) {
         </div>
         <DataTable
           columns={KOLOM} rows={data?.data ?? []} rowKey="id_jadwal" loading={loading} error={error} onRetry={muat}
-          onRowClick={user.role === 'guru' ? r => navigate(`/guru/pelatihan/jadwal/${r.id_jadwal}`) : undefined}
+          onRowClick={r => navigate(`${user.role === 'dinas' ? '/dinas' : '/guru'}/pelatihan/jadwal/${r.id_jadwal}`)}
           caption="Daftar jadwal pelatihan"
           footer={data && (
             <>

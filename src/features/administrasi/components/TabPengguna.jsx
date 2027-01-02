@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  Alert, Button, Card, DataTable, DetailList, EmptyState, ErrorState, Modal,
-  SearchFilterBar, SelectField, Sheet, Skeleton, StatusBadge, TextArea, TextField,
+  Alert, Button, Card, DataTable, DetailList, EmptyState, ErrorState, ListRow, Modal,
+  SearchFilterBar, SelectField, Skeleton, StatusBadge, TextArea, TextField,
 } from '../../../components/ui'
 import {
   ambilPengguna, ambilSekolah, buatPengguna, detailPengguna, ekstrakError,
@@ -333,6 +333,16 @@ export default function TabPengguna() {
       render: (r) => ROLE_LABEL[r.role] || r.role,
     },
     {
+      key: 'relasi',
+      header: 'Siswa dampingan / anak',
+      mobile: 'meta',
+      render: (r) => r.role === 'guru'
+        ? `${r.jumlah_siswa_dampingan ?? 0} siswa`
+        : r.role === 'orang_tua'
+          ? `${r.jumlah_anak ?? 0} anak`
+          : '-',
+    },
+    {
       key: 'sekolah',
       header: 'Sekolah',
       mobile: 'meta',
@@ -447,7 +457,7 @@ export default function TabPengguna() {
         )}
       </Card>
 
-      <Sheet
+      <Modal size="lg"
         open={!!detailTarget}
         onClose={tutupDetail}
         title={detailData?.nama || 'Detail pengguna'}
@@ -493,12 +503,48 @@ export default function TabPengguna() {
                     : []),
                 ]}
               />
+
+              {detailData.role === 'guru' && (
+                <div className="ik-stack" style={{ gap: 'var(--ik-space-2)' }}>
+                  <b>Siswa dampingan</b>
+                  {(detailData.abk_dampingan ?? []).length === 0 ? (
+                    <span className="ik-muted">Belum ada siswa dampingan.</span>
+                  ) : (
+                    detailData.abk_dampingan.map((a) => (
+                      <ListRow
+                        key={a.id_abk}
+                        icon="ri-user-line"
+                        title={a.nama}
+                        meta={`NISN: ${a.nisn || '-'} · ${a.sekolah?.nama_sekolah || '-'}`}
+                      />
+                    ))
+                  )}
+                </div>
+              )}
+
+              {detailData.role === 'orang_tua' && (
+                <div className="ik-stack" style={{ gap: 'var(--ik-space-2)' }}>
+                  <b>Anak</b>
+                  {(detailData.anak ?? []).length === 0 ? (
+                    <span className="ik-muted">Belum ada data anak yang terhubung.</span>
+                  ) : (
+                    detailData.anak.map((a) => (
+                      <ListRow
+                        key={a.id_abk}
+                        icon="ri-user-heart-line"
+                        title={a.nama}
+                        meta={`NISN: ${a.nisn || '-'} · ${a.sekolah?.nama_sekolah || '-'}`}
+                      />
+                    ))
+                  )}
+                </div>
+              )}
             </div>
           )
         )}
-      </Sheet>
+      </Modal>
 
-      <Sheet
+      <Modal size="lg"
         open={formOpen}
         onClose={() => !saving && setFormOpen(false)}
         title={editId ? 'Ubah data pengguna' : 'Tambah akun pengguna'}
@@ -617,7 +663,7 @@ export default function TabPengguna() {
             />
           )}
         </form>
-      </Sheet>
+      </Modal>
 
       <Modal
         open={!!statusModal}

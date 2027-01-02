@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   Alert, Button, Card, DataTable, DetailList, ErrorState, Modal, PageHeader,
   Segmented, Skeleton, StatusBadge, TextArea, TextField,
 } from '../../../components/ui'
+import { useAuth } from '../../../context/AuthContext'
 import { formatTanggal, pesanError, pesertaJadwal, simpanHasil, unggahDokumentasi, urlBerkas } from '../api'
 
 const KEHADIRAN = [
@@ -14,6 +15,8 @@ const KEHADIRAN = [
 
 export default function PesertaJadwalPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
+  const { user } = useAuth()
   const [jadwal, setJadwal] = useState(null)
   const [isi, setIsi] = useState({}) // per id_abk
   const [gagalMuat, setGagalMuat] = useState('')
@@ -38,6 +41,8 @@ export default function PesertaJadwalPage() {
   useEffect(muat, [muat])
 
   const final = jadwal?.status === 'selesai'
+  const bisaEdit = user?.role === 'guru'
+  const readOnly = !bisaEdit || final
   const ubah = (idAbk, kolom, nilai) => setIsi(s => ({ ...s, [idAbk]: { ...s[idAbk], [kolom]: nilai } }))
 
   const periksa = () => {
@@ -92,29 +97,35 @@ export default function PesertaJadwalPage() {
 
   const kolom = [
     { key: 'nama', header: 'Peserta', mobile: 'title', render: h => <b>{h.abk?.nama}</b> },
-    { key: 'kehadiran', header: 'Kehadiran', mobile: 'meta', render: h => final
+    { key: 'kehadiran', header: 'Kehadiran', mobile: 'meta', render: h => readOnly
       ? KEHADIRAN.find(k => k.value === h.kehadiran)?.label ?? '-'
       : <Segmented label={`Kehadiran ${h.abk?.nama}`} options={KEHADIRAN} value={isi[h.id_abk]?.kehadiran} onChange={v => ubah(h.id_abk, 'kehadiran', v)} /> },
-    { key: 'nilai', header: 'Nilai (0-100)', mobile: 'meta', render: h => final
+    { key: 'nilai', header: 'Nilai (0-100)', mobile: 'meta', render: h => readOnly
       ? h.nilai_praktik ?? '-'
       : <TextField type="number" min={0} max={100} aria-label={`Nilai ${h.abk?.nama}`} value={isi[h.id_abk]?.nilai_praktik ?? ''} onChange={e => ubah(h.id_abk, 'nilai_praktik', e.target.value)} /> },
-    { key: 'catatan', header: 'Catatan', mobile: 'meta', render: h => final
+    { key: 'catatan', header: 'Catatan', mobile: 'meta', render: h => readOnly
       ? h.catatan ?? '-'
       : <TextArea rows={2} aria-label={`Catatan ${h.abk?.nama}`} value={isi[h.id_abk]?.catatan ?? ''} onChange={e => ubah(h.id_abk, 'catatan', e.target.value)} /> },
     { key: 'dokumentasi', header: 'Dokumentasi', mobile: 'meta', render: h => (
       <span className="ik-row">
         {h.file_dokumentasi && <a href={urlBerkas(h.file_dokumentasi)} target="_blank" rel="noreferrer">Lihat</a>}
-        {!final && <Button variant="secondary" size="sm" icon="ri-upload-2-line" loading={mengunggah === h.id_hasil}
+        {!readOnly && <Button variant="secondary" size="sm" icon="ri-upload-2-line" loading={mengunggah === h.id_hasil}
           onClick={() => { tujuanUnggah.current = h.id_hasil; inputBerkas.current.click() }}>Unggah</Button>}
-        {final && !h.file_dokumentasi && '-'}
+        {readOnly && !h.file_dokumentasi && '-'}
       </span>
     ) },
   ]
 
+  const daftarPath = user?.role === 'dinas' ? '/dinas/pelatihan?tab=jadwal' : '/guru/pelatihan?tab=jadwal'
+
   return (
     <>
-      <PageHeader title="Peserta jadwal" description="Isi kehadiran, nilai, dan catatan setiap peserta."
-        breadcrumbs={[{ label: 'Pelatihan', to: '/guru/pelatihan?tab=jadwal' }, { label: 'Peserta' }]} />
+      <PageHeader
+        title="Peserta jadwal"
+        description={bisaEdit ? 'Isi kehadiran, nilai, dan catatan setiap peserta.' : 'Lihat kehadiran, nilai, dan catatan peserta.'}
+        onBack={() => navigate(daftarPath)}
+        breadcrumbs={[{ label: 'Pelatihan', to: daftarPath }, { label: 'Peserta' }]}
+      />
       <div className="ik-stack">
         {pesan && <Alert tone={pesan.tone}>{pesan.teks}</Alert>}
         {gagalMuat && <ErrorState text={gagalMuat} onRetry={muat} />}
@@ -132,7 +143,7 @@ export default function PesertaJadwalPage() {
             <Card>
               <DataTable columns={kolom} rows={jadwal.hasil} rowKey="id_hasil" caption="Peserta jadwal" />
             </Card>
-            {!final && (
+            {bisaEdit && !final && (
               <span className="ik-row">
                 <Button variant="secondary" icon="ri-save-line" loading={menyimpan === 'draf'} disabled={!!menyimpan} onClick={() => simpan(true)}>Simpan draf</Button>
                 <Button icon="ri-check-line" loading={menyimpan === 'final'} disabled={!!menyimpan} onClick={() => setKonfirmasi(true)}>Finalkan hasil</Button>

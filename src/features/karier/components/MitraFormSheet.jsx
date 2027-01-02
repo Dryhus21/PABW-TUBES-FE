@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Button, Sheet, TextField } from '../ui'
+import { Alert, Button, Modal, TextField } from '../ui'
 import { tambahMitra, ubahMitra } from '../api'
 import { ambilError, pesanField } from '../utils'
 
@@ -61,8 +61,9 @@ export default function MitraFormSheet({ open, onClose, mitra, onSaved }) {
   }
 
   return (
-    <Sheet
+    <Modal
       open={open}
+      size="lg"
       onClose={onClose}
       title={mitra ? 'Ubah mitra industri' : 'Tambah mitra industri'}
       subtitle="Data mitra dipakai sebagai pilihan saat membuat lowongan kerja."
@@ -109,6 +110,6 @@ export default function MitraFormSheet({ open, onClose, mitra, onSaved }) {
           placeholder="hrd@perusahaan.id"
         />
       </div>
-    </Sheet>
+    </Modal>
   )
 }

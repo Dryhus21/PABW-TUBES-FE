@@ -7,15 +7,7 @@ import {
   daftarAbk, daftarMinatPekerjaan, rekomendasiPekerjaan, riwayatPenyaluran,
   tambahMinatPekerjaan,
 } from '../api'
-import { ambilError, formatTanggal, isNotFound, pesanField } from '../utils'
-
-// TODO: ganti daftar statis ini dengan hasil GET /api/v1/abk setelah endpoint modul ProfilAsesmen tersedia.
-const ABK_SEEDER = [
-  { id_abk: 1, nama: 'Farhan Maulana', nisn: '0051234001' },
-  { id_abk: 2, nama: 'Sari Dewi', nisn: '0061234002' },
-  { id_abk: 3, nama: 'Rizky Pratama', nisn: '0051234003' },
-  { id_abk: 4, nama: 'Ayu Lestari', nisn: '0061234004' },
-]
+import { ambilError, formatTanggal, pesanField } from '../utils'
 
 function opsiAbk(list) {
   return list.map((item) => ({
@@ -30,7 +22,6 @@ export default function RekomendasiAbk({ peran = 'guru', mobile = false }) {
   const [abkOptions, setAbkOptions] = useState([])
   const [abkLoading, setAbkLoading] = useState(true)
   const [abkError, setAbkError] = useState(null)
-  const [pakaiFallback, setPakaiFallback] = useState(false)
   const [selectedAbk, setSelectedAbk] = useState('')
 
   const [rekomendasi, setRekomendasi] = useState([])
@@ -60,14 +51,8 @@ export default function RekomendasiAbk({ peran = 'guru', mobile = false }) {
       const data = res.data.data
       const list = Array.isArray(data) ? data : data?.data || []
       setAbkOptions(opsiAbk(list))
-      setPakaiFallback(false)
     } catch (err) {
-      if (isNotFound(err)) {
-        setAbkOptions(opsiAbk(ABK_SEEDER))
-        setPakaiFallback(true)
-      } else {
-        setAbkError(ambilError(err).message)
-      }
+      setAbkError(ambilError(err).message)
     } finally {
       setAbkLoading(false)
     }
@@ -193,11 +178,6 @@ export default function RekomendasiAbk({ peran = 'guru', mobile = false }) {
               value={selectedAbk}
               onChange={(e) => setSelectedAbk(e.target.value)}
             />
-          )}
-          {pakaiFallback && (
-            <Alert tone="info">
-              Daftar {labelAbk} sementara memakai data contoh karena endpoint daftar ABK belum tersedia di backend.
-            </Alert>
           )}
         </div>
       </Card>

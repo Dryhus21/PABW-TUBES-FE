@@ -4,7 +4,6 @@ import { useAuth } from '../../../context/AuthContext'
 import ModulTab from '../components/ModulTab'
 import JadwalTab from '../components/JadwalTab'
 import TnaTab from '../components/TnaTab'
-import LatihanRumahTab from '../components/LatihanRumahTab'
 
 export default function PelatihanPage() {
   const { user } = useAuth()
@@ -15,7 +14,7 @@ export default function PelatihanPage() {
   const tabs = [
     { value: 'modul', label: 'Modul' },
     { value: 'jadwal', label: 'Jadwal' },
-    user?.role === 'dinas' ? { value: 'tna', label: 'Kebutuhan TNA' } : { value: 'latihan', label: 'Latihan di rumah' },
+    ...(user?.role === 'dinas' ? [{ value: 'tna', label: 'Kebutuhan TNA' }] : []),
   ]
 
   return (
@@ -26,7 +25,6 @@ export default function PelatihanPage() {
         {tab === 'modul' && <ModulTab user={user} />}
         {tab === 'jadwal' && <JadwalTab user={user} />}
         {tab === 'tna' && user?.role === 'dinas' && <TnaTab />}
-        {tab === 'latihan' && user?.role === 'guru' && <LatihanRumahTab user={user} />}
       </div>
     </>
   )

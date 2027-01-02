@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  Alert, Button, Card, CardBody, CardHeader, DetailList, ErrorState, ListRow, Modal, Sheet,
+  Alert, Button, Card, CardBody, CardHeader, DetailList, ErrorState, ListRow, Modal,
   Skeleton, StatusBadge, TextArea, TextField,
 } from '../ui'
 import {
@@ -172,8 +172,9 @@ export default function DetailPenyaluranSheet({ open, penyaluranId, onClose, onC
 
   return (
     <>
-      <Sheet
+      <Modal
         open={open}
+        size="lg"
         onClose={tutup}
         title="Detail penyaluran"
         subtitle={abk ? `${abk.nama} · ${lowongan?.posisi || '-'}` : 'Memuat detail penyaluran...'}
@@ -251,7 +252,7 @@ export default function DetailPenyaluranSheet({ open, penyaluranId, onClose, onC
             </>
           )}
         </div>
-      </Sheet>
+      </Modal>
 
       <Modal
         open={!!decisionModal}
@@ -287,8 +288,9 @@ export default function DetailPenyaluranSheet({ open, penyaluranId, onClose, onC
         </div>
       </Modal>
 
-      <Sheet
+      <Modal
         open={placementOpen}
+        size="lg"
         onClose={() => { if (!placementSaving) setPlacementOpen(false) }}
         title="Catat penempatan"
         subtitle={abk ? `${abk.nama} · ${lowongan?.posisi || '-'}` : 'Data penempatan kerja'}
@@ -326,7 +328,7 @@ export default function DetailPenyaluranSheet({ open, penyaluranId, onClose, onC
             placeholder="Contoh: Instruksi tertulis, area ramah kursi roda"
           />
         </div>
-      </Sheet>
+      </Modal>
 
       <Modal
         open={cancelOpen}

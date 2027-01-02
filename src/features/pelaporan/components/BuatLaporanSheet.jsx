@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Button, Sheet, TextField } from '../../../components/ui'
+import { Alert, Button, Modal, TextField } from '../../../components/ui'
 import { buatLaporanAbk, ekstrakError } from '../api'
 
 export default function BuatLaporanSheet({ open, abk, onClose, onSuccess }) {
@@ -40,8 +40,9 @@ export default function BuatLaporanSheet({ open, abk, onClose, onSuccess }) {
   }
 
   return (
-    <Sheet
+    <Modal
       open={open}
+      size="lg"
       onClose={() => !saving && onClose?.()}
       title="Buat laporan perkembangan"
       subtitle={abk ? `Siswa: ${abk.nama}` : ''}
@@ -71,6 +72,6 @@ export default function BuatLaporanSheet({ open, abk, onClose, onSuccess }) {
           hint="Maksimal 20 karakter (misal: 2027-01 atau 2026-S1)."
         />
       </form>
-    </Sheet>
+    </Modal>
   )
 }

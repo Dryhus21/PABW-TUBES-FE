@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  Alert, Badge, Button, DetailList, Modal, Sheet, Skeleton, StatusBadge,
+  Alert, Badge, Button, DetailList, Modal, Skeleton, StatusBadge,
 } from '../../../components/ui'
 import {
   ambilDetailPersetujuan, cabutPersetujuan, ekstrakError, formatPeriode,
@@ -133,8 +133,9 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
 
   return (
     <>
-      <Sheet
+      <Modal
         open={!!item}
+        size="lg"
         onClose={() => !saving && onClose?.()}
         title={detail?.abk?.nama || 'Rincian persetujuan'}
         subtitle={detail?.abk?.sekolah?.nama_sekolah || 'Permintaan pemrosesan data anak'}
@@ -238,7 +239,7 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
             </div>
           )
         )}
-      </Sheet>
+      </Modal>
 
       <Modal
         open={!!konfirmasi}

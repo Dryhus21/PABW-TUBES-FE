@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   Alert, Button, Card, CardBody, DetailList, ErrorState, Modal, PageHeader, Segmented, Skeleton, StatusBadge,
 } from '../../../components/ui'
@@ -16,6 +16,7 @@ const LANJUTAN = {
 
 export default function DetailAbkPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const { user } = useAuth()
   const [tab, setTab] = useState('profil')
   const [abk, setAbk] = useState(null)
@@ -67,6 +68,7 @@ export default function DetailAbkPage() {
   return (
     <>
       <PageHeader title={abk.nama} description={`NISN ${abk.nisn}`}
+        onBack={() => navigate('/guru/profil-asesmen')}
         breadcrumbs={[{ label: 'Profil & Asesmen ABK', to: '/guru/profil-asesmen' }, { label: abk.nama }]}
         actions={pendamping && <>
           <Button variant="secondary" icon="ri-edit-line" onClick={() => { setPesan(null); setUbah(true) }}>Ubah</Button>

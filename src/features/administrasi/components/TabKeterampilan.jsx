@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  Alert, Badge, Button, Card, DataTable, EmptyState, ErrorState,
-  SearchFilterBar, Sheet, TextField,
+  Alert, Badge, Button, Card, DataTable, EmptyState, ErrorState, Modal,
+  SearchFilterBar, TextField,
 } from '../../../components/ui'
 import {
   ambilKeterampilan, ambilMasterData, buatKeterampilan, ekstrakError,
@@ -186,7 +186,7 @@ export default function TabKeterampilan() {
         )}
       </Card>
 
-      <Sheet
+      <Modal size="lg"
         open={formOpen}
         onClose={() => !saving && setFormOpen(false)}
         title={editId ? 'Ubah keterampilan' : 'Tambah keterampilan'}
@@ -226,7 +226,7 @@ export default function TabKeterampilan() {
             }
           />
         </form>
-      </Sheet>
+      </Modal>
     </div>
   )
 }

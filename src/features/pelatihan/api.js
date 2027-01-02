@@ -18,6 +18,7 @@ export const ubahModul = (id, data) => api.put(`/api/v1/modul-pelatihan/${id}`, 
 export const unggahMateri = (id, berkas) => api.post(`/api/v1/modul-pelatihan/${id}/materi`, formData({ berkas }), multipart)
 export const terbitkanModul = (id) => api.post(`/api/v1/modul-pelatihan/${id}/terbitkan`)
 export const arsipkanModul = (id) => api.post(`/api/v1/modul-pelatihan/${id}/arsipkan`)
+export const pulihkanModul = (id) => api.post(`/api/v1/modul-pelatihan/${id}/pulihkan`)
 
 // Kebutuhan TNA (Disnaker)
 export const daftarTna = (params) => api.get('/api/v1/kebutuhan-tna', { params })
@@ -31,19 +32,16 @@ export const pesertaJadwal = (id) => api.get(`/api/v1/jadwal-pelatihan/${id}/pes
 export const simpanHasil = (id, data) => api.put(`/api/v1/jadwal-pelatihan/${id}/hasil`, data)
 export const unggahDokumentasi = (idHasil, berkas) => api.post(`/api/v1/hasil-pelatihan/${idHasil}/dokumentasi`, formData({ berkas }), multipart)
 
-// ABK dari modul ProfilAsesmen.
-// TODO: hapus cadangan ini setelah GET /api/v1/abk (ProfilAsesmen) di-merge.
-const ABK_SEEDER = [
-  { id_abk: 1, nama: 'Farhan Maulana' }, { id_abk: 2, nama: 'Sari Dewi' },
-  { id_abk: 3, nama: 'Rizky Pratama' }, { id_abk: 4, nama: 'Ayu Lestari' },
-]
-export const daftarAbk = () =>
-  api.get('/api/v1/abk', { params: { per_page: 100 } })
+// ABK dari modul ProfilAsesmen. Filter mengikuti hak akses pengguna yang login.
+export const daftarAbk = (params = {}) =>
+  api.get('/api/v1/abk', { params: { per_page: 100, ...params } })
     .then(res => res.data.data?.data ?? res.data.data)
-    .catch(err => { if (err.response?.status === 404) return ABK_SEEDER; throw err })
 
-// TODO: ganti dengan endpoint daftar guru kalau sudah ada. Untuk sementara sesuai data seeder.
-export const GURU_SEEDER = [{ value: 2, label: 'Dita Rahayu' }, { value: 3, label: 'Budi Santoso' }]
+// Daftar guru aktif untuk pilihan guru pelaksana oleh Disnaker.
+export const daftarGuru = (params = {}) =>
+  api.get('/api/v1/admin/pengguna', {
+    params: { per_page: 100, 'filter[role]': 'guru', 'filter[status_akun]': 'aktif', ...params },
+  }).then(res => res.data.data?.data ?? res.data.data)
 
 export const formatTanggal = (t) =>
   t ? new Date(`${t.slice(0, 10)}T00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'

@@ -10,11 +10,15 @@ const STATUS_OPSI = [
   { value: 'nonaktif', label: 'Nonaktif' },
 ]
 
+const DAMPINGAN_OPSI = [
+  { value: '1', label: 'Siswa dampingan saya' },
+]
+
 const KOLOM = [
   { key: 'nama', header: 'Nama', mobile: 'title', render: (r) => <b>{r.nama}</b> },
   { key: 'nisn', header: 'NISN', mobile: 'meta' },
   { key: 'kategori_kebutuhan', header: 'Kategori', mobile: 'meta' },
-  { key: 'nama_guru', header: 'Guru pendamping' },
+  { key: 'nama_guru', header: 'Guru pendamping', mobile: 'meta' },
   { key: 'status_profil', header: 'Status', mobile: 'trail', render: (r) => <StatusBadge status={r.status_profil} /> },
 ]
 
@@ -25,6 +29,7 @@ export default function ProfilAsesmenPage() {
   const [error, setError] = useState(null)
   const [q, setQ] = useState('')
   const [status, setStatus] = useState('')
+  const [dampingan, setDampingan] = useState('')
   const [page, setPage] = useState(1)
   const [tambah, setTambah] = useState(false)
   const [sukses, setSukses] = useState('')
@@ -32,14 +37,19 @@ export default function ProfilAsesmenPage() {
   const muat = useCallback(async () => {
     setLoading(true); setError(null)
     try {
-      const res = await daftarAbk({ q: q || undefined, 'filter[status_profil]': status || undefined, page })
+      const res = await daftarAbk({
+        q: q || undefined,
+        'filter[status_profil]': status || undefined,
+        'filter[dampingan]': dampingan ? 1 : undefined,
+        page,
+      })
       setHasil(res.data.data)
     } catch (err) {
       setError(err.response?.data?.message || 'Daftar ABK gagal dimuat.')
     } finally {
       setLoading(false)
     }
-  }, [q, status, page])
+  }, [q, status, dampingan, page])
 
   // Tunggu sebentar supaya tidak memanggil server di setiap ketikan.
   useEffect(() => {
@@ -57,7 +67,10 @@ export default function ProfilAsesmenPage() {
       <Card>
         <div style={{ padding: 'var(--ik-space-4)' }}>
           <SearchFilterBar search={q} onSearch={(v) => { setQ(v); setPage(1) }} placeholder="Cari nama atau NISN"
-            filters={[{ name: 'status', placeholder: 'Semua status', options: STATUS_OPSI, value: status, onChange: (v) => { setStatus(v); setPage(1) } }]} />
+            filters={[
+              { name: 'status', placeholder: 'Semua status', options: STATUS_OPSI, value: status, onChange: (v) => { setStatus(v); setPage(1) } },
+              { name: 'dampingan', placeholder: 'Semua siswa sekolah', options: DAMPINGAN_OPSI, value: dampingan, onChange: (v) => { setDampingan(v); setPage(1) } },
+            ]} />
         </div>
         <DataTable columns={KOLOM} rows={hasil.data} rowKey="id_abk" loading={loading} error={error} onRetry={muat}
           caption="Daftar ABK" onRowClick={(r) => navigate(`/guru/profil-asesmen/${r.id_abk}`)}
