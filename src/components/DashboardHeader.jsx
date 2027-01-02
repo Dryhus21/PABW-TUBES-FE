@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import { IconButton } from './ui'
 import { features } from '../features'
+import LoncengNotifikasi from '../features/akun/components/LoncengNotifikasi'
 
 const PAGE_TITLES = {
   '/guru/dashboard':  'Dashboard',
@@ -35,7 +36,7 @@ export default function DashboardHeader({ onMenu }) {
       <IconButton className="ik-topbar__menu" icon="ri-menu-line" label="Buka menu" onClick={onMenu} />
       <div className="ik-topbar__title">{title}</div>
       <div className="ik-topbar__date">{today()}</div>
-      <IconButton icon="ri-notification-3-line" label="Notifikasi" outline />
+      <LoncengNotifikasi outline />
     </header>
   )
 }
