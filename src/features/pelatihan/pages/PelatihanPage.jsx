@@ -1,8 +1,10 @@
 import { useSearchParams } from 'react-router-dom'
-import { Card, EmptyState, PageHeader, Segmented } from '../../../components/ui'
+import { EmptyState, PageHeader, Segmented } from '../../../components/ui'
 import { useAuth } from '../../../context/AuthContext'
 import ModulTab from '../components/ModulTab'
 import JadwalTab from '../components/JadwalTab'
+import TnaTab from '../components/TnaTab'
+import LatihanRumahTab from '../components/LatihanRumahTab'
 
 export default function PelatihanPage() {
   const { user } = useAuth()
@@ -28,8 +30,8 @@ export default function PelatihanPage() {
         <Segmented label="Bagian pelatihan" options={tabs} value={tab} onChange={setTab} />
         {tab === 'modul' && <ModulTab user={user} />}
         {tab === 'jadwal' && <JadwalTab user={user} />}
-        {(tab === 'tna' || tab === 'latihan') &&
-          <Card padded><EmptyState title="Belum tersedia" text="Tab ini dikerjakan di tahap berikutnya." /></Card>}
+        {tab === 'tna' && user?.role === 'dinas' && <TnaTab />}
+        {tab === 'latihan' && user?.role === 'guru' && <LatihanRumahTab user={user} />}
       </div>
     </>
   )
