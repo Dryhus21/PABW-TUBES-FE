@@ -1,11 +1,14 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Card, EmptyState, PageHeader, Segmented } from '../../../components/ui'
 import { useAuth } from '../../../context/AuthContext'
 import ModulTab from '../components/ModulTab'
+import JadwalTab from '../components/JadwalTab'
 
 export default function PelatihanPage() {
   const { user } = useAuth()
-  const [tab, setTab] = useState('modul')
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') ?? 'modul'
+  const setTab = v => setParams({ tab: v }, { replace: true })
 
   // Tampilan orang tua dibuat di tahap terakhir.
   if (user?.role === 'orang_tua') {
@@ -23,9 +26,10 @@ export default function PelatihanPage() {
       <PageHeader title="Pelatihan" description="Kelola modul, jadwal, dan hasil pelatihan." />
       <div className="ik-stack">
         <Segmented label="Bagian pelatihan" options={tabs} value={tab} onChange={setTab} />
-        {tab === 'modul'
-          ? <ModulTab user={user} />
-          : <Card padded><EmptyState title="Belum tersedia" text="Tab ini dikerjakan di tahap berikutnya." /></Card>}
+        {tab === 'modul' && <ModulTab user={user} />}
+        {tab === 'jadwal' && <JadwalTab user={user} />}
+        {(tab === 'tna' || tab === 'latihan') &&
+          <Card padded><EmptyState title="Belum tersedia" text="Tab ini dikerjakan di tahap berikutnya." /></Card>}
       </div>
     </>
   )

@@ -31,6 +31,23 @@ export const pesertaJadwal = (id) => api.get(`/api/v1/jadwal-pelatihan/${id}/pes
 export const simpanHasil = (id, data) => api.put(`/api/v1/jadwal-pelatihan/${id}/hasil`, data)
 export const unggahDokumentasi = (idHasil, berkas) => api.post(`/api/v1/hasil-pelatihan/${idHasil}/dokumentasi`, formData({ berkas }), multipart)
 
+// ABK dari modul ProfilAsesmen.
+// TODO: hapus cadangan ini setelah GET /api/v1/abk (ProfilAsesmen) di-merge.
+const ABK_SEEDER = [
+  { id_abk: 1, nama: 'Farhan Maulana' }, { id_abk: 2, nama: 'Sari Dewi' },
+  { id_abk: 3, nama: 'Rizky Pratama' }, { id_abk: 4, nama: 'Ayu Lestari' },
+]
+export const daftarAbk = () =>
+  api.get('/api/v1/abk', { params: { per_page: 100 } })
+    .then(res => res.data.data?.data ?? res.data.data)
+    .catch(err => { if (err.response?.status === 404) return ABK_SEEDER; throw err })
+
+// TODO: ganti dengan endpoint daftar guru kalau sudah ada. Untuk sementara sesuai data seeder.
+export const GURU_SEEDER = [{ value: 2, label: 'Dita Rahayu' }, { value: 3, label: 'Budi Santoso' }]
+
+export const formatTanggal = (t) =>
+  t ? new Date(`${t.slice(0, 10)}T00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'
+
 // Latihan di rumah
 export const daftarModulOrtu = (idAbk, params) => api.get(`/api/v1/abk/${idAbk}/modul-ortu`, { params })
 export const buatModulOrtu = (idAbk, data) => api.post(`/api/v1/abk/${idAbk}/modul-ortu`, data)
