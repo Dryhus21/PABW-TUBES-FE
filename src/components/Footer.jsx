@@ -1,4 +1,19 @@
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+
 export default function Footer() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+
+  // Perilakunya sama dengan menu di navbar.
+  const keBagian = (id) => {
+    const gulung = () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    if (pathname === '/') return gulung()
+    navigate('/')
+    setTimeout(gulung, 300)
+  }
+
   return (
     <footer className="footer">
       <div className="footer__container">
@@ -16,12 +31,14 @@ export default function Footer() {
         <div className="footer__col">
           <h4>Menu Cepat</h4>
           <ul className="footer__links">
-            <li><a href="#home">Beranda</a></li>
-            <li><a href="#about">Tentang</a></li>
-            <li><a href="#statistics">Statistik</a></li>
-            <li><a href="#service">Layanan</a></li>
-            <li><a href="#workflow">Workflow</a></li>
-            <li><a href="#testimonial">Testimoni</a></li>
+            <li><Link to="/">Beranda</Link></li>
+            <li><a href="#service" onClick={e => { e.preventDefault(); keBagian('service') }}>Pelatihan</a></li>
+            <li><a href="#workflow" onClick={e => { e.preventDefault(); keBagian('workflow') }}>Cara Kerja</a></li>
+            {user ? (
+              <li><Link to={`/${user.role}/dashboard`}>Dashboard</Link></li>
+            ) : (
+              <li><Link to="/login">Masuk</Link></li>
+            )}
           </ul>
         </div>
 

@@ -1,0 +1,205 @@
+/* Gaya khusus landing page. Semua di bawah .lp supaya halaman lain tidak ikut berubah. */
+
+/* Tombol */
+.lp .lp-btn-accent { background: var(--ik-accent-700); color: #fff; box-shadow: 0 8px 20px rgb(250 96 33 / 32%); }
+.lp .lp-btn-accent:hover { background: var(--ik-accent-500); color: #fff; }
+.lp .lp-btn-light { background: #fff; color: var(--ik-primary-700); }
+.lp .ik-btn { text-decoration: none; }
+.lp .hero-content .ik-btn { margin-top: var(--ik-space-2); }
+
+/* Judul bagian */
+.lp .section__header span { color: var(--ik-accent-500); }
+.lp .section__header::after {
+  content: ""; display: block; width: 64px; height: 4px; margin: var(--ik-space-3) auto 0;
+  border-radius: var(--ik-radius-pill); background: var(--ik-accent-500);
+}
+
+/* Kartu */
+.lp .services__card, .lp .statistics__card, .lp .training__card, .lp .workflow__card, .lp .testimonial__card {
+  border-radius: var(--ik-radius-xl); transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.lp .services__card:hover, .lp .workflow__card:hover, .lp .testimonial__card:hover { transform: translateY(-4px); }
+.lp .services__card img { border-radius: var(--ik-radius-xl); }
+.lp .services__details { border-left-color: var(--ik-accent-500); }
+.lp .services__details > div { border-left-color: var(--ik-accent-500); }
+.lp .statistics__number { color: var(--ik-accent-500); }
+.lp .training__grid .training__card span, .lp .workflow__grid .workflow__card span { color: var(--ik-accent-700); background: var(--ik-accent-100); }
+.lp .training__grid .training__card:nth-child(even) span, .lp .workflow__grid .workflow__card:nth-child(even) span { color: var(--ik-primary-700); background: var(--ik-primary-100); }
+.lp .training__card:hover { background: var(--ik-primary-600); }
+.lp .training__grid .training__card:hover span { color: #fff; background: var(--ik-accent-500); }
+.lp .testimonial__ratings { color: var(--ik-accent-500); }
+
+/* Nomor urut Cara Kerja */
+.lp .workflow__grid { counter-reset: langkah; }
+.lp .workflow__card { position: relative; counter-increment: langkah; }
+.lp .workflow__card::after {
+  content: counter(langkah); position: absolute; top: -12px; right: -8px; display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 50%; background: var(--ik-accent-700); color: #fff; font-weight: 700;
+}
+
+/* Ajakan: kartu kaca di antara Cara Kerja dan Testimoni. */
+.lp .lp-cta { padding: var(--ik-space-6) 1rem; text-align: center; background: transparent; }
+.lp .lp-cta__kaca {
+  max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem; border-radius: 32px; color: #fff;
+  background: linear-gradient(120deg, rgb(82 79 161 / 88%), rgb(106 103 184 / 72%) 55%, rgb(250 96 33 / 80%));
+  border: 1px solid rgb(255 255 255 / 55%); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px rgb(82 79 161 / 30%), inset 0 1px 0 rgb(255 255 255 / 40%);
+}
+.lp .lp-cta h2 { font-size: 2rem; margin-bottom: 1rem; }
+.lp .lp-cta p { max-width: 600px; margin: 0 auto 1.5rem; }
+
+/* Gaya kaca untuk semua kartu. Hover kartu pelatihan diatur di bawah. */
+.lp .services__card, .lp .statistics__card, .lp .training__card, .lp .workflow__card, .lp .testimonial__card {
+  background: linear-gradient(145deg, rgb(255 255 255 / 70%), rgb(255 255 255 / 35%));
+  border: 1px solid rgb(255 255 255 / 85%);
+  backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: 0 12px 32px rgb(82 79 161 / 14%), inset 0 1px 0 rgb(255 255 255 / 70%);
+}
+
+/* Parallax. --lp-y dan --lp-geser diisi dari Landing.jsx. */
+.lp .video-slide { transform: translate3d(0, calc(var(--lp-y, 0) * 0.3px), 0); transition: none; }
+.lp .video-slide.active { transition: clip-path 1.5s ease; }
+.lp .lp-deco { position: relative; overflow: hidden; }
+.lp .lp-deco > * { position: relative; z-index: 1; }
+.lp .lp-deco::before, .lp .lp-deco::after {
+  content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+  transform: translate3d(0, calc(var(--lp-geser, 0) * 1px), 0);
+}
+/* Gradasi lembut, supaya tidak terlihat terpotong di tepi bagian. */
+.lp .lp-deco::before { width: 320px; height: 320px; left: 0; top: 40px; background: radial-gradient(closest-side, rgb(250 96 33 / 32%), transparent); }
+.lp .lp-deco::after { width: 380px; height: 380px; right: 0; bottom: 20px; background: radial-gradient(closest-side, rgb(106 103 184 / 34%), transparent); }
+
+@media (max-width: 768px) {
+  .lp .workflow__card::after { right: 8px; top: 8px; }
+  .lp .lp-deco::before, .lp .lp-deco::after { opacity: 0.6; }
+}
+
+/* Tombol Masuk/Daftar di header: padding samping tertimpa aturan link navigasi.
+   Berlaku di semua halaman publik yang memakai header ini. */
+.main-header .navigation-items .nav-login,
+.main-header .navigation-items .nav-outline {
+  display: inline-flex; align-items: center; gap: 6px; height: 40px;
+  padding: 0 var(--ik-space-5); border-radius: var(--ik-radius-pill);
+}
+.main-header .navigation-items .nav-login { background: var(--ik-accent-700); color: #fff; box-shadow: 0 6px 16px rgb(250 96 33 / 28%); }
+.main-header .navigation-items .nav-login:hover { background: var(--ik-accent-500); }
+
+/* Kartu pelatihan: hover terang, tulisan tetap gelap dan terbaca. */
+.lp .training__grid .training__card:hover {
+  background: var(--ik-accent-50); transform: translateY(-6px);
+  box-shadow: 0 0 0 2px var(--ik-accent-500), 0 16px 32px rgb(250 96 33 / 18%);
+}
+.lp .training__grid .training__card:hover h4 { color: var(--ik-accent-700); }
+.lp .training__grid .training__card:hover p { color: var(--ik-primary-800); }
+
+/* Parallax yang lebih terasa: teks hero dan foto ikut bergerak. */
+.lp .hero-content { transform: translate3d(0, calc(var(--lp-y, 0) * -0.12px), 0); opacity: calc(1 - var(--lp-y, 0) / 650); }
+.lp .video-slide { transform: translate3d(0, calc(var(--lp-y, 0) * 0.3px), 0); }
+.lp .services__card img { object-fit: cover; object-position: 50% clamp(0%, calc(50% + var(--lp-geser, 0) * 0.3%), 100%); }
+
+/* Navbar melayang, hanya di landing page. */
+body:has(.lp) .main-header {
+  top: 14px; left: 50%; right: auto; transform: translateX(-50%);
+  width: min(1180px, calc(100% - 24px)); border-radius: var(--ik-radius-pill);
+  background: rgb(255 255 255 / 82%); border: 1px solid rgb(255 255 255 / 70%);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgb(37 35 77 / 16%);
+}
+body:has(.lp) .main-header.transparent { background: rgb(20 18 45 / 35%); border-color: rgb(255 255 255 / 28%); }
+body:has(.lp) .main-header .header-inner { width: 100%; max-width: none; padding: 8px 12px 8px 24px; }
+body:has(.lp) .main-header.transparent .brand img { filter: brightness(0) invert(1); }
+body:has(.lp) .main-header .desktop-nav { flex: 1; margin-left: var(--ik-space-5); }
+body:has(.lp) .main-header .desktop-nav > a:first-child { margin-left: auto; }
+body:has(.lp) .main-header .desktop-nav > .nav-outline { margin-left: auto; }
+
+/* Lingkaran latar melayang sendiri, jadi geraknya terlihat tanpa scroll. */
+.lp .lp-deco::before, .lp .lp-deco::after { animation: lp-melayang 7s ease-in-out infinite alternate; }
+.lp .lp-deco::after { animation-duration: 9s; animation-direction: alternate-reverse; }
+@keyframes lp-melayang { from { translate: 0 0; scale: 1; } to { translate: 60px -45px; scale: 1.15; } }
+
+/* Bagian tidak berbentuk kotak sendiri, menyatu dengan latar halaman. */
+.lp .section__container { background: transparent; border: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Kartu layanan: foto penuh di atas, tanpa garis samping. */
+.lp .services__grid .services__card { padding: 0; overflow: hidden; display: flex; flex-direction: column; text-align: left; }
+.lp .services__grid .services__card img { width: 100%; height: 220px; margin: 0; border-radius: 0; object-fit: cover; object-position: center; transition: transform 0.5s ease; }
+.lp .services__grid .services__card:hover img { transform: scale(1.05); }
+.lp .services__grid .services__details { position: relative; display: block; flex: 1; margin: 0; padding: 1.5rem; background: rgb(255 255 255 / 75%); }
+.lp .services__grid .services__details > div { border: none; padding: 0; }
+.lp .services__grid .services__details h4 { font-size: 1.1rem; margin-bottom: var(--ik-space-2); }
+
+/* Tombol ajakan: terangkat, kilau lewat, panah bergeser. */
+.lp .ik-btn { position: relative; overflow: hidden; transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
+.lp .ik-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgb(37 35 77 / 30%); }
+.lp .ik-btn::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgb(250 96 33 / 35%), transparent); transition: left 0.5s ease;
+}
+.lp .ik-btn:hover::after { left: 120%; }
+.lp .lp-panah { transition: transform 0.2s ease; }
+.lp .ik-btn:hover .lp-panah { transform: translateX(5px); }
+
+/* Label kaca melayang di hero: bergerak karena scroll, kursor, dan melayang sendiri. */
+.lp .lp-chip {
+  position: absolute; z-index: 2; pointer-events: none;
+  transform: translate3d(calc(var(--mx, 0) * var(--k) * 1px), calc(var(--my, 0) * var(--k) * 1px - var(--lp-y, 0) * var(--v) * 1px), 0);
+  transition: transform 0.25s ease-out;
+}
+.lp .lp-chip span {
+  display: flex; align-items: center; gap: var(--ik-space-2); padding: 12px 20px; color: #fff; font-weight: 600;
+  border-radius: var(--ik-radius-pill); background: rgb(255 255 255 / 18%); border: 1px solid rgb(255 255 255 / 45%);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 12px 30px rgb(0 0 0 / 25%);
+  animation: lp-apung 4s ease-in-out infinite alternate;
+}
+.lp .lp-chip i { color: #ffb08f; font-size: 1.2rem; }
+.lp .lp-chip--1 { top: 22%; right: 20%; --k: 20; --v: 0.2; }
+.lp .lp-chip--2 { top: 38%; right: 6%; --k: -28; --v: 0.35; }
+.lp .lp-chip--3 { top: 60%; right: 24%; --k: 32; --v: 0.15; }
+.lp .lp-chip--4 { top: 72%; right: 8%; --k: -16; --v: 0.28; }
+.lp .lp-chip--2 span { animation-delay: -1.5s; }
+.lp .lp-chip--3 span { animation-delay: -2.5s; }
+@keyframes lp-apung { from { translate: 0 -10px; } to { translate: 0 12px; } }
+
+@media (max-width: 1024px) { .lp .lp-chip { display: none; } }
+
+/* ===== Tampilan bersih: latar polos, tanpa gradasi. ===== */
+body:has(.lp) { background: #fff; }
+body:has(.lp)::before, body:has(.lp)::after { display: none; }
+.lp { background: #fff; }
+.lp .section__container { padding-top: 5rem; padding-bottom: 5rem; border-radius: 0; }
+
+/* Selang-seling putih dan abu sangat muda, selebar layar. */
+.lp #statistics, .lp #testimonial { background: #f7f7fa; box-shadow: 0 0 0 100vmax #f7f7fa; clip-path: inset(0 -100vmax); }
+.lp .workflow { background: #f7f7fa; }
+.lp .lp-cta + .section__container { margin-top: 0; }
+
+/* Kartu putih dengan garis tipis, tanpa efek kaca. */
+.lp .services__card, .lp .statistics__card, .lp .training__card, .lp .workflow__card, .lp .testimonial__card {
+  background: #fff; border: 1px solid #e8e8ef; box-shadow: 0 2px 10px rgb(37 35 77 / 5%);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.lp .services__grid .services__details { background: #fff; }
+.lp .training__grid .training__card:hover { background: #fff; box-shadow: 0 0 0 1px var(--ik-accent-500), 0 12px 28px rgb(37 35 77 / 10%); }
+
+/* Ajakan: satu warna solid, tombol oranye. */
+.lp .lp-cta { padding: 4rem 1rem; }
+.lp .lp-cta__kaca { background: var(--ik-primary-800); border: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: var(--ik-radius-xl); }
+.lp .lp-cta .ik-btn::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 30%), transparent); }
+.lp .lp-deco::before, .lp .lp-deco::after { display: none; }
+.lp .statistics__grid .statistics__card .statistics__icon { color: var(--ik-accent-700); background: var(--ik-accent-100); }
+
+/* Menu navbar bergaya tab: latar pil hanya muncul saat hover atau fokus, tanpa garis bawah. */
+body:has(.lp) .main-header .navigation-items a::before,
+body:has(.lp) .main-header .nav-scroll-btn::before { display: none; }
+body:has(.lp) .main-header .desktop-nav > a:not(.nav-login, .nav-outline),
+body:has(.lp) .main-header .desktop-nav > .nav-scroll-btn {
+  padding: 8px 16px; border-radius: var(--ik-radius-pill); transition: background 0.2s ease, color 0.2s ease;
+}
+body:has(.lp) .main-header .desktop-nav > a:not(.nav-login, .nav-outline):is(:hover, :focus-visible),
+body:has(.lp) .main-header .desktop-nav > .nav-scroll-btn:is(:hover, :focus-visible) {
+  background: var(--ik-primary-100); color: var(--ik-primary-700);
+}
+body:has(.lp) .main-header.transparent .desktop-nav > a:not(.nav-login, .nav-outline):is(:hover, :focus-visible),
+body:has(.lp) .main-header.transparent .desktop-nav > .nav-scroll-btn:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 20%); color: #fff;
+}
