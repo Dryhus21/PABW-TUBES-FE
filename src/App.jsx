@@ -107,7 +107,7 @@ export default function App() {
         <Route
           key={r.path}
           path={r.path}
-          element={r.layout === 'mobile' ? mobile(r.element, r.roles) : dash(r.element, r.roles)}
+          element={r.layout === 'public' ? guardPublic(r.element) : r.layout === 'mobile' ? mobile(r.element, r.roles) : dash(r.element, r.roles)}
         />
       ))}
 
