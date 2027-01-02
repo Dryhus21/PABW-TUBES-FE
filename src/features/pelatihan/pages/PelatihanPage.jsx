@@ -12,11 +12,6 @@ export default function PelatihanPage() {
   const tab = params.get('tab') ?? 'modul'
   const setTab = v => setParams({ tab: v }, { replace: true })
 
-  // Tampilan orang tua dibuat di tahap terakhir.
-  if (user?.role === 'orang_tua') {
-    return <EmptyState title="Halaman sedang disiapkan" text="Jadwal dan hasil pelatihan anak akan tampil di sini." />
-  }
-
   const tabs = [
     { value: 'modul', label: 'Modul' },
     { value: 'jadwal', label: 'Jadwal' },

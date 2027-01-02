@@ -1,16 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, Button, Card, DetailList, ErrorState, Modal, Skeleton, StatusBadge } from '../../../components/ui'
-import { daftarLog, formatTanggal, pesanError, ubahStatusModulOrtu, urlBerkas } from '../api'
+import { daftarLog, formatTanggal, pesanError, ubahStatusModulOrtu } from '../api'
+import MediaLatihan from './MediaLatihan'
 
 const panjang = teks => teks ? <span style={{ whiteSpace: 'pre-wrap' }}>{teks}</span> : '-'
-
-function Media({ path }) {
-  const url = urlBerkas(path)
-  const gaya = { maxWidth: '100%', maxHeight: 280, borderRadius: 'var(--ik-radius-xl)' }
-  return path.toLowerCase().endsWith('.mp4')
-    ? <video src={url} controls style={gaya} />
-    : <img src={url} alt="Foto latihan di rumah" style={gaya} />
-}
 
 export default function PanduanDetailModal({ panduan, user, onClose, onSelesai }) {
   const id = panduan.id_modul_ortu
@@ -65,7 +58,7 @@ export default function PanduanDetailModal({ panduan, user, onClose, onSelesai }
               <div className="ik-stack">
                 <b>{l.orang_tua?.nama ?? 'Orang tua'} · {formatTanggal(l.created_at)}</b>
                 <div>{panjang(l.catatan)}</div>
-                {l.path_file && <Media path={l.path_file} />}
+                {l.path_file && <MediaLatihan path={l.path_file} />}
               </div>
             </Card>
           ))}
