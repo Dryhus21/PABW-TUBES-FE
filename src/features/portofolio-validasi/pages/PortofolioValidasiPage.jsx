@@ -43,7 +43,7 @@ function HalamanGuru() {
         {portofolio && (
           <>
             <KartuPortofolio data={portofolio} />
-            <KartuBukti key={idAbk} idAbk={idAbk} />
+            <KartuBukti key={idAbk} idAbk={idAbk} riwayat={portofolio.riwayat_pelatihan} />
           </>
         )}
       </div>
