@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../services/api'
+import '../styles/landing.css'
 
 const HERO_SLIDES = [
   {
@@ -21,9 +22,50 @@ const HERO_SLIDES = [
     title: <>Tumbuh.<br/><span>Berdaya</span></>,
     subtitle: '',
     desc: 'Kolaborasi sekolah, orang tua, dan lembaga pelatihan untuk masa depan yang lebih baik.',
-    cta: 'Gabung Sekarang',
-    link: '/register',
+    cta: 'Masuk ke Akun',
+    link: '/login',
   },
+]
+
+// Parallax ringan tanpa library, selalu aktif.
+function useParallax() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const root = ref.current
+    let frame = 0
+    const perbarui = () => {
+      frame = 0
+      root.style.setProperty('--lp-y', Math.min(Math.max(-root.getBoundingClientRect().top, 0), window.innerHeight))
+      root.querySelectorAll('.lp-deco').forEach(el => {
+        const { top, height } = el.getBoundingClientRect()
+        const jarak = top + height / 2 - window.innerHeight / 2
+        el.style.setProperty('--lp-geser', Math.round(jarak * 0.18))
+      })
+    }
+    const jadwalkan = () => { if (!frame) frame = requestAnimationFrame(perbarui) }
+    const ikutiKursor = (e) => {
+      root.style.setProperty('--mx', (e.clientX / window.innerWidth - 0.5).toFixed(3))
+      root.style.setProperty('--my', (e.clientY / window.innerHeight - 0.5).toFixed(3))
+    }
+    perbarui()
+    window.addEventListener('mousemove', ikutiKursor, { passive: true })
+    window.addEventListener('scroll', jadwalkan, { passive: true, capture: true })
+    window.addEventListener('resize', jadwalkan)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('mousemove', ikutiKursor)
+      window.removeEventListener('scroll', jadwalkan, { capture: true })
+      window.removeEventListener('resize', jadwalkan)
+    }
+  }, [])
+  return ref
+}
+
+const HERO_CHIPS = [
+  { icon: 'ri-restaurant-2-fill', label: 'Tata Boga' },
+  { icon: 'ri-palette-fill', label: 'Kerajinan' },
+  { icon: 'ri-plant-fill', label: 'Pertanian' },
+  { icon: 'ri-briefcase-fill', label: 'Siap Kerja' },
 ]
 
 function Counter({ target }) {
@@ -57,6 +99,17 @@ function Counter({ target }) {
 export default function Landing() {
   const [stats, setStats] = useState(null)
   const [slide, setSlide] = useState(0)
+  const akar = useParallax()
+
+  // Saat sudah di landing page, klik logo atau "Beranda" menggulung kembali ke atas.
+  useEffect(() => {
+    const keAtas = (e) => {
+      if (!e.target.closest('a[href="/"]')) return
+      setTimeout(() => akar.current?.scrollIntoView({ behavior: 'smooth' }), 50)
+    }
+    document.addEventListener('click', keAtas)
+    return () => document.removeEventListener('click', keAtas)
+  }, [akar])
 
   useEffect(() => {
     api.get('/api/public/stats').then(r => setStats(r.data.data)).catch(() => {})
@@ -96,7 +149,7 @@ export default function Landing() {
   ]
 
   return (
-    <div>
+    <div className="lp" ref={akar}>
       {/* ====================== HERO ====================== */}
       <section className="home" id="home">
         {HERO_SLIDES.map((s, i) => (
@@ -113,7 +166,13 @@ export default function Landing() {
             <h1>{s.title}</h1>
             {s.subtitle && <span className="subtitle">{s.subtitle}</span>}
             <p>{s.desc}</p>
-            <a href={s.link} className="hero-cta">{s.cta}</a>
+            <a href={s.link} className="ik-btn ik-btn--lg lp-btn-accent">{s.cta}</a>
+          </div>
+        ))}
+
+        {HERO_CHIPS.map((c, i) => (
+          <div key={c.label} className={`lp-chip lp-chip--${i + 1}`} aria-hidden="true">
+            <span><i className={c.icon}></i> {c.label}</span>
           </div>
         ))}
 
@@ -130,7 +189,7 @@ export default function Landing() {
       </section>
 
       {/* ====================== SERVICES ====================== */}
-      <section className="section__container" id="about">
+      <section className="section__container lp-deco" id="about">
         <h2 className="section__header">Apa yang Kami <span>Tawarkan</span></h2>
         <p className="section__description">
           InkluSkill dirancang untuk mempermudah proses pelatihan dan penyaluran kerja
@@ -156,7 +215,7 @@ export default function Landing() {
       </section>
 
       {/* ====================== STATISTICS ====================== */}
-      <section className="section__container" id="statistics" style={{background:'var(--bg-soft)'}}>
+      <section className="section__container lp-deco" id="statistics">
         <h2 className="section__header">Kenapa <span>InkluSkill</span> Dibutuhkan</h2>
         <p className="section__description">
           Berdasarkan survei dan riset terhadap guru, orang tua, dan remaja ABK di Indonesia.
@@ -206,7 +265,7 @@ export default function Landing() {
       </section>
 
       {/* ====================== TRAINING CATEGORIES ====================== */}
-      <section className="section__container" id="service">
+      <section className="section__container lp-deco" id="service">
         <h2 className="section__header"><span>Pelatihan Vokasional</span> yang Tersedia</h2>
         <p className="section__description">
           Kami menyediakan pelatihan yang realistis dan ramah ABK berfokus pada
@@ -224,7 +283,7 @@ export default function Landing() {
       </section>
 
       {/* ====================== WORKFLOW ====================== */}
-      <section className="workflow" id="workflow">
+      <section className="workflow lp-deco" id="workflow">
         <div className="section__container">
           <h2 className="section__header">Cara Kerja <span>InkluSkill</span></h2>
           <p className="section__description">
@@ -243,8 +302,21 @@ export default function Landing() {
         </div>
       </section>
 
+      <section className="lp-cta">
+        <div className="lp-cta__kaca">
+          <h2>Bergabunglah Sekarang</h2>
+          <p>
+            Sudah menerima undangan akun? Masuk dan mulai berkolaborasi
+            membangun masa depan remaja ABK yang lebih baik.
+          </p>
+          <Link to="/login" className="ik-btn ik-btn--lg lp-btn-accent">
+            <i className="ri-login-box-line"></i> Masuk Sekarang <i className="ri-arrow-right-line lp-panah"></i>
+          </Link>
+        </div>
+      </section>
+
       {/* ====================== TESTIMONIAL ====================== */}
-      <section className="section__container" id="testimonial">
+      <section className="section__container lp-deco" id="testimonial">
         <h2 className="section__header">Apa Kata <span>Mereka</span></h2>
         <p className="section__description">
           Testimoni dari guru, orang tua, dan peserta yang telah merasakan manfaat program InkluSkill.
@@ -266,17 +338,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ====================== CTA ====================== */}
-      <section style={{background:'var(--primary-color)',color:'#fff',padding:'4rem 1rem',textAlign:'center'}}>
-        <h2 style={{fontSize:'2rem',marginBottom:'1rem'}}>Bergabunglah Sekarang</h2>
-        <p style={{maxWidth:600,margin:'0 auto 1.5rem',opacity:.95}}>
-          Daftarkan sekolah, orang tua, atau lembaga Anda untuk mulai berkolaborasi
-          membangun masa depan remaja ABK yang lebih baik.
-        </p>
-        <Link to="/register" className="btn" style={{background:'#fff',color:'var(--primary-color)',padding:'14px 32px',fontWeight:600}}>
-          <i className="ri-user-add-line"></i> Daftar Sekarang
-        </Link>
-      </section>
     </div>
   )
 }
