@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Button, Sheet, TextArea, TextField } from '../../../components/ui'
+import { Alert, Button, Modal, TextArea, TextField } from '../../../components/ui'
 import { tambahAbk, ubahAbk } from '../api'
 
 const KOSONG = {
@@ -54,7 +54,7 @@ export default function TambahAbkSheet({ open, onClose, onSaved, abk }) {
   }
 
   return (
-    <Sheet open={open} onClose={tutup} title={abk ? 'Ubah profil ABK' : 'Tambah ABK'} subtitle={abk ? abk.nama : 'Profil disimpan sebagai draf.'}
+    <Modal open={open} onClose={tutup} size="lg" title={abk ? 'Ubah profil ABK' : 'Tambah ABK'} subtitle={abk ? abk.nama : 'Profil disimpan sebagai draf.'}
       footer={<>
         <Button variant="ghost" onClick={tutup}>Batal</Button>
         <Button icon="ri-save-line" type="submit" form="form-abk" loading={menyimpan} disabled={menyimpan}>Simpan</Button>
@@ -74,6 +74,6 @@ export default function TambahAbkSheet({ open, onClose, onSaved, abk }) {
           <TextField label="Email orang tua" type="email" required maxLength={150} {...isian('email_orang_tua')} />
         </>}
       </form>
-    </Sheet>
+    </Modal>
   )
 }

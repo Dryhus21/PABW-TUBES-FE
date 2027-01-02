@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  Alert, Card, CardBody, CardHeader, DetailList, EmptyState, ErrorState, ListRow, PageHeader,
-  Segmented, Sheet, Skeleton, StatusBadge,
+  Alert, Card, CardBody, CardHeader, DetailList, EmptyState, ErrorState, ListRow, Modal, PageHeader,
+  Segmented, Skeleton, StatusBadge,
 } from '../../../components/ui'
 import { daftarAbk, daftarAsesmen, detailAsesmen } from '../api'
 
@@ -95,7 +95,7 @@ export default function ProfilAnakPage() {
         </Card>
       </>}
 
-      <Sheet open={!!detail} onClose={() => setDetail(null)} title={`Periode ${detail?.periode}`} subtitle={detail?.tgl_asesmen}>
+      <Modal open={!!detail} size="lg" onClose={() => setDetail(null)} title={`Periode ${detail?.periode}`} subtitle={detail?.tgl_asesmen}>
         <div className="ik-stack">
           {detail?.detail.map((d) => (
             <ListRow key={d.id_detail} title={d.aspek}
@@ -103,7 +103,7 @@ export default function ProfilAnakPage() {
               trail={<b>{d.nilai} / 4</b>} />
           ))}
         </div>
-      </Sheet>
+      </Modal>
     </div>
   )
 }

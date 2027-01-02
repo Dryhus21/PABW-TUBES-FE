@@ -4,7 +4,7 @@ import {
   PageHeader, SelectField, Skeleton, StatCard, TextField,
 } from '../../../components/ui'
 import {
-  ambilRingkasanAnalitik, ambilSebaranAnalitik, eksporCsvAnalitik,
+  ambilRingkasanAnalitik, ambilSebaranAnalitik, eksporCsvAnalitik, eksporExcelAnalitik,
   ekstrakError, isAbortError,
 } from '../api'
 
@@ -52,7 +52,7 @@ export default function DinasAnalitikPage() {
   const [sebaranLoading, setSebaranLoading] = useState(true)
   const [sebaranError, setSebaranError] = useState('')
 
-  const [exporting, setExporting] = useState(false)
+  const [exporting, setExporting] = useState(null)
   const [feedback, setFeedback] = useState(null)
 
   const muatRingkasan = useCallback(async (signal) => {
@@ -109,21 +109,23 @@ export default function DinasAnalitikPage() {
     return () => ctrl.abort()
   }, [muatSebaran])
 
-  const handleEkspor = async () => {
-    setExporting(true)
+  const handleEkspor = async (format) => {
+    setExporting(format)
     setFeedback(null)
     try {
       const params = {}
       if (wilayah) params.wilayah = wilayah
       if (periode.trim()) params.periode = periode.trim()
-      const nama = await eksporCsvAnalitik(params)
+      const nama = format === 'xls'
+        ? await eksporExcelAnalitik(params)
+        : await eksporCsvAnalitik(params)
       setFeedback({ tone: 'success', text: `Data agregat (${nama}) berhasil diekspor.` })
     } catch (err) {
-      const info = ekstrakError(err, 'Gagal mengekspor data analitik CSV.')
+      const info = ekstrakError(err, `Gagal mengekspor data analitik ${format === 'xls' ? 'Excel' : 'CSV'}.`)
       if (info.status === 422) setPeriodeError(info.message)
       setFeedback({ tone: 'danger', text: info.message })
     } finally {
-      setExporting(false)
+      setExporting(null)
     }
   }
 
@@ -152,9 +154,14 @@ export default function DinasAnalitikPage() {
         title="Laporan & Analitik Disnaker"
         description="Statistik agregat kesiapan kerja dan sebaran kompetensi per wilayah, sekolah, dan keterampilan (tanpa identitas ABK)."
         actions={
-          <Button icon="ri-download-2-line" loading={exporting} onClick={handleEkspor}>
-            Ekspor CSV
-          </Button>
+          <>
+            <Button variant="secondary" icon="ri-file-excel-2-line" loading={exporting === 'xls'} disabled={!!exporting} onClick={() => handleEkspor('xls')}>
+              Ekspor Excel
+            </Button>
+            <Button icon="ri-download-2-line" loading={exporting === 'csv'} disabled={!!exporting} onClick={() => handleEkspor('csv')}>
+              Ekspor CSV
+            </Button>
+          </>
         }
       />
 

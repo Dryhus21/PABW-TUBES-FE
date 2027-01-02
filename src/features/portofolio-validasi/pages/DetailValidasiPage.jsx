@@ -57,8 +57,12 @@ export default function DetailValidasiPage() {
 
   return (
     <>
-      <PageHeader title="Detail pengajuan" description="Periksa bukti, lalu tentukan keputusan."
-        breadcrumbs={[{ label: 'Validasi kompetensi', to: '/dinas/portofolio-validasi' }, { label: 'Detail' }]} />
+      <PageHeader
+        title="Detail pengajuan"
+        description="Periksa bukti, lalu tentukan keputusan."
+        onBack={() => navigate('/dinas/portofolio-validasi')}
+        breadcrumbs={[{ label: 'Validasi kompetensi', to: '/dinas/portofolio-validasi' }, { label: 'Detail' }]}
+      />
       <div className="ik-stack">
         {gagalMuat && <ErrorState text={gagalMuat} onRetry={muat} />}
         {!data && !gagalMuat && <Skeleton height={240} />}

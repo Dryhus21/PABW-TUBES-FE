@@ -10,9 +10,9 @@ const ROLES = [
 ]
 
 const ROLE_REDIRECT = {
-  guru:      '/guru/dashboard',
-  orang_tua: '/orangtua/dashboard',
-  dinas:     '/dinas/dashboard',
+  guru:      '/guru/profil-asesmen',
+  orang_tua: '/orangtua/pelaporan',
+  dinas:     '/dinas/pelaporan',
 }
 
 const POINTS = [

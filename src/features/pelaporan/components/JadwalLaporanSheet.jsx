@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Alert, Button, Card, EmptyState, IconButton, ListRow, Modal,
-  SelectField, Sheet, TextField,
+  SelectField, TextField,
 } from '../../../components/ui'
 import {
   ekstrakError, FREKUENSI_OPSI, hapusJadwalLaporan, tambahJadwalLaporan,
@@ -79,8 +79,9 @@ export default function JadwalLaporanSheet({ laporan, onClose, onChanged }) {
 
   return (
     <>
-      <Sheet
+      <Modal
         open={!!laporan}
+        size="lg"
         onClose={() => !saving && !hapusLoading && onClose?.()}
         title="Jadwal kirim laporan"
         subtitle={laporan ? `Laporan periode ${laporan.periode}` : ''}
@@ -148,7 +149,7 @@ export default function JadwalLaporanSheet({ laporan, onClose, onChanged }) {
             )}
           </div>
         </div>
-      </Sheet>
+      </Modal>
 
       <Modal
         open={!!hapusTarget}

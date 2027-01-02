@@ -1,8 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Alert, Button, Sheet, TextField } from '../../../components/ui'
+import { Alert, Button, Modal, SelectField, TextField } from '../../../components/ui'
 import { buatLaporanAbk, ekstrakError } from '../api'
 
+const JENIS_LAPORAN = [
+  { value: 'perkembangan', label: 'Perkembangan' },
+  { value: 'mingguan', label: 'Mingguan' },
+  { value: 'bulanan', label: 'Bulanan' },
+  { value: 'semesteran', label: 'Semesteran' },
+]
+
 export default function BuatLaporanSheet({ open, abk, onClose, onSuccess }) {
+  const [jenis, setJenis] = useState('perkembangan')
   const [periode, setPeriode] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
@@ -12,6 +20,7 @@ export default function BuatLaporanSheet({ open, abk, onClose, onSuccess }) {
     if (!open) return
     const sekarang = new Date()
     const bulan = String(sekarang.getMonth() + 1).padStart(2, '0')
+    setJenis('perkembangan')
     setPeriode(`${sekarang.getFullYear()}-${bulan}`)
     setFieldErrors({})
     setFormError('')
@@ -26,12 +35,12 @@ export default function BuatLaporanSheet({ open, abk, onClose, onSuccess }) {
 
     try {
       const res = await buatLaporanAbk(abk.id_abk, {
-        jenis: 'perkembangan',
+        jenis,
         periode: periode.trim(),
       })
-      onSuccess?.(res?.data?.message || 'Laporan perkembangan berhasil dibuat.')
+      onSuccess?.(res?.data?.message || 'Laporan berhasil dibuat.')
     } catch (err) {
-      const info = ekstrakError(err, 'Gagal membuat laporan perkembangan.')
+      const info = ekstrakError(err, 'Gagal membuat laporan.')
       setFieldErrors(info.fieldErrors)
       setFormError(info.message)
     } finally {
@@ -40,10 +49,11 @@ export default function BuatLaporanSheet({ open, abk, onClose, onSuccess }) {
   }
 
   return (
-    <Sheet
+    <Modal
       open={open}
+      size="lg"
       onClose={() => !saving && onClose?.()}
-      title="Buat laporan perkembangan"
+      title="Buat laporan"
       subtitle={abk ? `Siswa: ${abk.nama}` : ''}
       footer={
         <>
@@ -58,9 +68,18 @@ export default function BuatLaporanSheet({ open, abk, onClose, onSuccess }) {
     >
       <form id="form-buat-laporan" className="ik-stack" onSubmit={simpan}>
         <Alert tone="info">
-          Laporan perkembangan akan merangkum hasil asesmen, kehadiran pelatihan, nilai praktik, keterampilan terverifikasi, dan status penyaluran terakhir.
+          Laporan akan merangkum hasil asesmen, kehadiran pelatihan, nilai praktik, keterampilan terverifikasi, dan status penyaluran terakhir.
         </Alert>
         {formError && <Alert tone="danger">{formError}</Alert>}
+        <SelectField
+          label="Jenis laporan"
+          required
+          options={JENIS_LAPORAN}
+          value={jenis}
+          onChange={(e) => setJenis(e.target.value)}
+          error={fieldErrors.jenis}
+          hint="Pilih jenis periode laporan yang akan dibuat."
+        />
         <TextField
           label="Periode laporan"
           required
@@ -71,6 +90,6 @@ export default function BuatLaporanSheet({ open, abk, onClose, onSuccess }) {
           hint="Maksimal 20 karakter (misal: 2027-01 atau 2026-S1)."
         />
       </form>
-    </Sheet>
+    </Modal>
   )
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   Alert, Button, Card, DataTable, DetailList, EmptyState, ErrorState, Modal,
-  SearchFilterBar, Sheet, StatusBadge, TextField,
+  SearchFilterBar, StatusBadge, TextField,
 } from '../../../components/ui'
 import {
   ambilSekolah, buatSekolah, ekstrakError, ekstrakPaginasi,
@@ -205,7 +205,7 @@ export default function TabSekolah() {
         )}
       </Card>
 
-      <Sheet
+      <Modal size="lg"
         open={!!detail}
         onClose={() => setDetail(null)}
         title={detail?.nama_sekolah || 'Detail sekolah'}
@@ -250,9 +250,9 @@ export default function TabSekolah() {
             />
           </div>
         )}
-      </Sheet>
+      </Modal>
 
-      <Sheet
+      <Modal size="lg"
         open={formOpen}
         onClose={() => !saving && setFormOpen(false)}
         title={editId ? 'Ubah data sekolah' : 'Tambah sekolah'}
@@ -287,7 +287,7 @@ export default function TabSekolah() {
             placeholder="Contoh: Kota Bandung"
           />
         </form>
-      </Sheet>
+      </Modal>
 
       <Modal
         open={!!verifModal}

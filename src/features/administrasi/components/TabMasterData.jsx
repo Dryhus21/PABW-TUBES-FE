@@ -1,7 +1,7 @@
 import { useCallback, useId, useEffect, useState } from 'react'
 import {
   Alert, Button, Card, DataTable, DetailList, EmptyState, ErrorState, Modal,
-  SelectField, Sheet, TextField,
+  SelectField, TextField,
 } from '../../../components/ui'
 import {
   ambilMasterData, buatMasterData, ekstrakError, ekstrakPaginasi,
@@ -246,7 +246,7 @@ export default function TabMasterData() {
         )}
       </Card>
 
-      <Sheet
+      <Modal size="lg"
         open={!!detail}
         onClose={() => setDetail(null)}
         title={detail?.nilai || 'Detail master data'}
@@ -277,9 +277,9 @@ export default function TabMasterData() {
             ]}
           />
         )}
-      </Sheet>
+      </Modal>
 
-      <Sheet
+      <Modal size="lg"
         open={formOpen}
         onClose={() => !saving && setFormOpen(false)}
         title={editId ? `Ubah ${labelKategori}` : `Tambah ${labelKategori}`}
@@ -315,7 +315,7 @@ export default function TabMasterData() {
             placeholder="Contoh: Kabupaten Bogor"
           />
         </form>
-      </Sheet>
+      </Modal>
 
       <Modal
         open={!!hapusModal}
@@ -341,7 +341,7 @@ export default function TabMasterData() {
         </div>
       </Modal>
 
-      <Sheet
+      <Modal size="lg"
         open={imporOpen}
         onClose={() => !imporLoading && setImporOpen(false)}
         title={`Impor CSV ${labelKategori}`}
@@ -410,7 +410,7 @@ export default function TabMasterData() {
             </div>
           )}
         </form>
-      </Sheet>
+      </Modal>
     </div>
   )
 }

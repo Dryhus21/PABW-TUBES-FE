@@ -62,6 +62,9 @@ export const ubahStatusPengguna = (id, payload) =>
 export const resetPasswordPengguna = (id) =>
   api.post(`${ADMIN_BASE}/pengguna/${id}/reset-password`)
 
+export const kirimUlangUndanganPengguna = (id) =>
+  api.post(`${ADMIN_BASE}/pengguna/${id}/kirim-ulang-undangan`)
+
 // Sekolah
 export const ambilSekolah = (params, config) =>
   api.get(`${ADMIN_BASE}/sekolah`, { params, ...config })

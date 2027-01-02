@@ -1,21 +1,19 @@
 import { useEffect, useState } from 'react'
 import {
-  Alert, Badge, Button, DetailList, Modal, Sheet, Skeleton, StatusBadge,
+  Alert, Badge, Button, DetailList, Modal, Skeleton, StatusBadge,
 } from '../../../components/ui'
 import {
   ambilDetailPersetujuan, cabutPersetujuan, ekstrakError, formatPeriode,
-  formatTanggal, isAbortError, JENIS_DATA_OPSI, JENIS_DATA_RINGKAS,
-  parseJenisData, PIHAK_MELIHAT_LABEL, setujuiPersetujuan, tolakPersetujuan,
+  formatTanggal, isAbortError, JENIS_DATA_RINGKAS,
+  parseJenisData, PIHAK_MELIHAT_LABEL, setujuiPersetujuan,
 } from '../api'
 
 export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
   const [detail, setDetail] = useState(item)
   const [loading, setLoading] = useState(false)
   const [loadError, setLoadError] = useState('')
-  const [selectedJenis, setSelectedJenis] = useState([])
-  const [jenisError, setJenisError] = useState('')
 
-  const [konfirmasi, setKonfirmasi] = useState(null) // 'setujui' | 'tolak' | 'cabut'
+  const [konfirmasi, setKonfirmasi] = useState(null) // 'setujui' | 'cabut'
   const [saving, setSaving] = useState(false)
   const [actionError, setActionError] = useState('')
 
@@ -26,10 +24,8 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
     }
     setDetail(item)
     setLoadError('')
-    setJenisError('')
     setActionError('')
     setKonfirmasi(null)
-    setSelectedJenis(parseJenisData(item.daftar_jenis_data || item.jenis_data))
 
     const ctrl = new AbortController()
     setLoading(true)
@@ -38,7 +34,6 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
         const data = res?.data?.data
         if (data) {
           setDetail(data)
-          setSelectedJenis(parseJenisData(data.daftar_jenis_data || data.jenis_data))
         }
       })
       .catch((err) => {
@@ -58,18 +53,7 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
     .map((r) => PIHAK_MELIHAT_LABEL[r] || r)
     .join(', ')
 
-  const toggleJenis = (kode) => {
-    setJenisError('')
-    setSelectedJenis((prev) =>
-      prev.includes(kode) ? prev.filter((itemKode) => itemKode !== kode) : [...prev, kode]
-    )
-  }
-
   const bukaKonfirmasi = (aksi) => {
-    if (aksi === 'setujui' && selectedJenis.length === 0) {
-      setJenisError('Pilih minimal satu jenis data untuk disetujui.')
-      return
-    }
     setActionError('')
     setKonfirmasi(aksi)
   }
@@ -81,9 +65,7 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
     try {
       let res
       if (konfirmasi === 'setujui') {
-        res = await setujuiPersetujuan(detail.id_persetujuan, selectedJenis)
-      } else if (konfirmasi === 'tolak') {
-        res = await tolakPersetujuan(detail.id_persetujuan)
+        res = await setujuiPersetujuan(detail.id_persetujuan)
       } else {
         res = await cabutPersetujuan(detail.id_persetujuan)
       }
@@ -102,12 +84,9 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
     if (!detail) return null
     if (status === 'menunggu_persetujuan') {
       return (
-        <div className="ik-row" style={{ width: '100%', justifyContent: 'space-between' }}>
-          <Button variant="danger" icon="ri-close-line" onClick={() => bukaKonfirmasi('tolak')}>
-            Tolak
-          </Button>
+        <div className="ik-row" style={{ width: '100%', justifyContent: 'flex-end' }}>
           <Button icon="ri-check-line" onClick={() => bukaKonfirmasi('setujui')}>
-            Setujui
+            Setujui semua data
           </Button>
         </div>
       )
@@ -133,8 +112,9 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
 
   return (
     <>
-      <Sheet
+      <Modal
         open={!!item}
+        size="lg"
         onClose={() => !saving && onClose?.()}
         title={detail?.abk?.nama || 'Rincian persetujuan'}
         subtitle={detail?.abk?.sekolah?.nama_sekolah || 'Permintaan pemrosesan data anak'}
@@ -156,7 +136,7 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
 
               {detail.status === 'perlu_verifikasi_akun' && (
                 <Alert tone="info" title="Akun perlu verifikasi">
-                  Akun Anda harus diaktifkan dan diverifikasi terlebih dahulu sebelum dapat menyetujui atau menolak permintaan ini.
+                  Akun Anda harus diaktifkan dan diverifikasi terlebih dahulu sebelum dapat menyetujui permintaan ini.
                 </Alert>
               )}
 
@@ -179,66 +159,22 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
                   Jenis data yang diminta
                 </div>
 
-                {status === 'menunggu_persetujuan' ? (
-                  <>
-                    <div className="ik-muted" style={{ fontSize: 'var(--ik-text-xs)' }}>
-                      Hilangkan centang pada data yang tidak ingin Anda bagikan (persetujuan sebagian).
-                    </div>
-                    <div className="ik-stack" style={{ gap: 'var(--ik-space-2)' }}>
-                      {daftarDiminta.map((kode) => {
-                        const opsi = JENIS_DATA_OPSI.find((o) => o.value === kode)
-                        const checked = selectedJenis.includes(kode)
-                        return (
-                          <label
-                            key={kode}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 'var(--ik-space-3)',
-                              padding: 'var(--ik-space-3)',
-                              borderRadius: 'var(--ik-radius-md)',
-                              border: '1px solid var(--ik-border)',
-                              background: 'var(--ik-surface-muted)',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleJenis(kode)}
-                              style={{ width: 18, height: 18, accentColor: 'var(--ik-primary-600)' }}
-                            />
-                            <span style={{ fontSize: 'var(--ik-text-sm)', fontWeight: 500 }}>
-                              {opsi?.label || JENIS_DATA_RINGKAS[kode] || kode}
-                            </span>
-                          </label>
-                        )
-                      })}
-                    </div>
-                    {jenisError && (
-                      <div className="ik-field__hint" style={{ color: 'var(--ik-danger)' }} role="alert">
-                        {jenisError}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="ik-row">
-                    {daftarDiminta.map((kode) => {
-                      const diizinkan = status === 'disetujui' && daftarDiizinkan.includes(kode)
-                      const label = JENIS_DATA_RINGKAS[kode] || kode
-                      return (
-                        <Badge key={kode} tone={diizinkan ? 'success' : 'neutral'} plain>
-                          {diizinkan ? `${label}: Diizinkan` : label}
-                        </Badge>
-                      )
-                    })}
-                  </div>
-                )}
+                <div className="ik-row">
+                  {daftarDiminta.map((kode) => {
+                    const diizinkan = status === 'disetujui' && daftarDiizinkan.includes(kode)
+                    const label = JENIS_DATA_RINGKAS[kode] || kode
+                    return (
+                      <Badge key={kode} tone={diizinkan ? 'success' : 'neutral'} plain>
+                        {diizinkan ? `${label}: Diizinkan` : label}
+                      </Badge>
+                    )
+                  })}
+                </div>
               </div>
             </div>
           )
         )}
-      </Sheet>
+      </Modal>
 
       <Modal
         open={!!konfirmasi}
@@ -246,9 +182,7 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
         title={
           konfirmasi === 'setujui'
             ? 'Setujui permintaan data ini?'
-            : konfirmasi === 'tolak'
-              ? 'Tolak permintaan persetujuan?'
-              : 'Cabut persetujuan data?'
+            : 'Cabut persetujuan data?'
         }
         footer={
           <>
@@ -261,10 +195,8 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
               onClick={eksekusiAksi}
             >
               {konfirmasi === 'setujui'
-                ? 'Ya, setujui'
-                : konfirmasi === 'tolak'
-                  ? 'Ya, tolak'
-                  : 'Ya, cabut persetujuan'}
+                ? 'Ya, setujui semua'
+                : 'Ya, cabut persetujuan'}
             </Button>
           </>
         }
@@ -273,15 +205,10 @@ export default function DetailPermintaanSheet({ item, onClose, onSuccess }) {
           {actionError && <Alert tone="danger">{actionError}</Alert>}
           {konfirmasi === 'setujui' && (
             <p style={{ margin: 0 }}>
-              Anda akan mengizinkan Guru pendamping dan Disnaker melihat data{' '}
-              <b>{selectedJenis.map((k) => JENIS_DATA_RINGKAS[k] || k).join(', ')}</b> milik{' '}
+              Anda akan mengizinkan Guru pendamping dan Disnaker melihat seluruh data{' '}
+              <b>{daftarDiminta.map((k) => JENIS_DATA_RINGKAS[k] || k).join(', ')}</b> milik{' '}
               <b>{detail?.abk?.nama}</b> selama periode{' '}
               <b>{formatPeriode(detail?.periode_mulai, detail?.periode_selesai)}</b>.
-            </p>
-          )}
-          {konfirmasi === 'tolak' && (
-            <p style={{ margin: 0 }}>
-              Permintaan pemrosesan data untuk <b>{detail?.abk?.nama}</b> akan ditolak dan ditandai kedaluwarsa. Guru dan Disnaker tidak akan memperoleh akses.
             </p>
           )}
           {konfirmasi === 'cabut' && (

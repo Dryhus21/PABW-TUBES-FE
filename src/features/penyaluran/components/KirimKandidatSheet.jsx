@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  Alert, Button, EmptyState, ErrorState, ListRow, SelectField, Sheet, Skeleton, StatusBadge,
+  Alert, Button, EmptyState, ErrorState, ListRow, Modal, SelectField, Skeleton, StatusBadge,
 } from '../ui'
 import { daftarLowonganDiterbitkan, daftarShortlistLowongan, kirimPenyaluran } from '../api'
 import { ambilError } from '../utils'
@@ -100,8 +100,9 @@ export default function KirimKandidatSheet({ open, onClose, onSent }) {
   }))
 
   return (
-    <Sheet
+    <Modal
       open={open}
+      size="lg"
       onClose={onClose}
       title="Salurkan kandidat"
       subtitle="Pilih lowongan diterbitkan, lalu centang shortlist berstatus dipilih."
@@ -186,6 +187,6 @@ export default function KirimKandidatSheet({ open, onClose, onSent }) {
           </div>
         )}
       </div>
-    </Sheet>
+    </Modal>
   )
 }
