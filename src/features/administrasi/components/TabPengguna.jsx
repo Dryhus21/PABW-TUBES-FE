@@ -5,7 +5,7 @@ import {
 } from '../../../components/ui'
 import {
   ambilPengguna, ambilSekolah, buatPengguna, detailPengguna, ekstrakError,
-  ekstrakPaginasi, isAbortError, resetPasswordPengguna, ubahPengguna, ubahStatusPengguna,
+  ekstrakPaginasi, isAbortError, kirimUlangUndanganPengguna, resetPasswordPengguna, ubahPengguna, ubahStatusPengguna,
 } from '../api'
 import PaginationFooter from './PaginationFooter'
 
@@ -104,6 +104,7 @@ export default function TabPengguna() {
   const [resetModal, setResetModal] = useState(null)
   const [resetSaving, setResetSaving] = useState(false)
   const [resetError, setResetError] = useState('')
+  const [undanganSaving, setUndanganSaving] = useState(false)
 
   const muat = useCallback(async (signal) => {
     setLoading(true)
@@ -313,6 +314,22 @@ export default function TabPengguna() {
     }
   }
 
+  const konfirmasiKirimUlangUndangan = async (pengguna) => {
+    if (!pengguna) return
+    setUndanganSaving(true)
+    try {
+      const res = await kirimUlangUndanganPengguna(pengguna.id_pengguna)
+      setFeedback({
+        tone: 'success',
+        text: `${res?.data?.message || 'Undangan aktivasi berhasil dikirim ulang.'} Dikirim ke ${res?.data?.data?.email || pengguna.email}.`,
+      })
+    } catch (err) {
+      setFeedback({ tone: 'danger', text: ekstrakError(err, 'Gagal mengirim ulang undangan aktivasi.').message })
+    } finally {
+      setUndanganSaving(false)
+    }
+  }
+
   const kolom = [
     {
       key: 'nama',
@@ -368,6 +385,11 @@ export default function TabPengguna() {
           <Button variant="secondary" icon="ri-key-2-line" onClick={() => { setResetError(''); setResetModal(detailData) }}>
             Reset kata sandi
           </Button>
+          {st === 'terdaftar' && (
+            <Button variant="secondary" icon="ri-mail-send-line" loading={undanganSaving} onClick={() => konfirmasiKirimUlangUndangan(detailData)}>
+              Kirim ulang undangan
+            </Button>
+          )}
         </div>
         <div className="ik-row">
           {st === 'terdaftar' && (
