@@ -20,5 +20,5 @@ export const buatAsesmen = (idAbk, data) => api.post(`/api/v1/abk/${idAbk}/asesm
 export const detailAsesmen = (id) => api.get(`/api/v1/asesmen/${id}`)
 export const ubahAsesmen = (id, data) => api.put(`/api/v1/asesmen/${id}`, data)
 export const unggahBukti = (id, idDetail, file) =>
-  api.post(`/api/v1/asesmen/${id}/detail/${idDetail}/bukti`, berkas('bukti', file), multipart)
+  api.post(`/api/v1/asesmen/${id}/detail/${idDetail}/bukti`, berkas('file_bukti', file), multipart)
 export const kirimAsesmen = (id) => api.post(`/api/v1/asesmen/${id}/kirim`)

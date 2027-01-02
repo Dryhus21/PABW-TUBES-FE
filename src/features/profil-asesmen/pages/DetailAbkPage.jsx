@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import {
-  Alert, Button, Card, CardBody, DetailList, ErrorState, Modal, PageHeader, Skeleton, StatusBadge,
+  Alert, Button, Card, CardBody, DetailList, ErrorState, Modal, PageHeader, Segmented, Skeleton, StatusBadge,
 } from '../../../components/ui'
 import { useAuth } from '../../../context/AuthContext'
 import { detailAbk, ubahStatusAbk, unggahDokumen } from '../api'
 import TambahAbkSheet from '../components/TambahAbkSheet'
+import TabAsesmen from '../components/TabAsesmen'
 
 // Urutan status: draft -> aktif -> nonaktif.
 const LANJUTAN = {
@@ -16,6 +17,7 @@ const LANJUTAN = {
 export default function DetailAbkPage() {
   const { id } = useParams()
   const { user } = useAuth()
+  const [tab, setTab] = useState('profil')
   const [abk, setAbk] = useState(null)
   const [error, setError] = useState('')
   const [pesan, setPesan] = useState(null)   // { tone, teks }
@@ -74,7 +76,12 @@ export default function DetailAbkPage() {
       {pesan && <Alert tone={pesan.tone}>{pesan.teks}</Alert>}
       {!pendamping && <Alert tone="info">Hanya guru pendamping yang dapat mengubah data ini.</Alert>}
 
-      <Card>
+      <Segmented label="Bagian" value={tab} onChange={setTab}
+        options={[{ value: 'profil', label: 'Profil' }, { value: 'asesmen', label: 'Asesmen' }]} />
+
+      {tab === 'asesmen' && <TabAsesmen idAbk={id} pendamping={pendamping} />}
+
+      {tab === 'profil' && <Card>
         <CardBody>
           <div className="ik-stack">
             <StatusBadge status={abk.status_profil} />
@@ -97,7 +104,7 @@ export default function DetailAbkPage() {
             )}
           </div>
         </CardBody>
-      </Card>
+      </Card>}
 
       <TambahAbkSheet open={ubah} abk={abk} onClose={() => setUbah(false)}
         onSaved={() => { setPesan({ tone: 'success', teks: 'Profil berhasil diubah.' }); muat() }} />
