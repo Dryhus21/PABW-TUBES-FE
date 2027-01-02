@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Button, DetailList, ErrorState, Modal, Skeleton, StatusBadge } from '../../../components/ui'
-import { ambilModul, arsipkanModul, pesanError, terbitkanModul, unggahMateri, urlBerkas } from '../api'
+import { ambilModul, arsipkanModul, pesanError, pulihkanModul, terbitkanModul, unggahMateri, urlBerkas } from '../api'
 
 const panjang = teks => teks ? <span style={{ whiteSpace: 'pre-wrap' }}>{teks}</span> : '-'
 
@@ -41,20 +41,23 @@ export default function ModulDetailModal({ id, user, onClose, onUbah, onBerubah 
     jalankan('materi', () => unggahMateri(id, berkas))
   }
 
-  const bisaUbah = modul?.status === 'draft' && modul.id_penyusun === user.id_pengguna
+  const bisaUbah = ['draft', 'diterbitkan'].includes(modul?.status)
+    && (modul.id_penyusun === user.id_pengguna || user.role === 'dinas')
   const bisaArsip = modul?.status === 'diterbitkan' && user.role === 'dinas'
+  const bisaPulihkan = modul?.status === 'diarsipkan' && user.role === 'dinas'
 
   return (
     <>
       <Modal open size="lg" onClose={() => !konfirmasi && onClose()} title={modul?.judul ?? 'Detail modul'}
-        footer={(bisaUbah || bisaArsip) && (
+        footer={(bisaUbah || bisaArsip || bisaPulihkan) && (
           <>
             {bisaUbah && <>
               <Button variant="ghost" icon="ri-edit-line" onClick={() => onUbah(modul)}>Ubah</Button>
               <Button variant="secondary" icon="ri-upload-2-line" loading={proses === 'materi'} onClick={() => inputBerkas.current.click()}>Unggah materi</Button>
-              <Button icon="ri-send-plane-line" loading={proses === 'terbitkan'} onClick={() => setKonfirmasi('terbitkan')}>Terbitkan</Button>
             </>}
+            {modul?.status === 'draft' && bisaUbah && <Button icon="ri-send-plane-line" loading={proses === 'terbitkan'} onClick={() => setKonfirmasi('terbitkan')}>Terbitkan</Button>}
             {bisaArsip && <Button variant="danger" icon="ri-archive-line" loading={proses === 'arsipkan'} onClick={() => setKonfirmasi('arsipkan')}>Arsipkan</Button>}
+            {bisaPulihkan && <Button icon="ri-refresh-line" loading={proses === 'pulihkan'} onClick={() => setKonfirmasi('pulihkan')}>Pulihkan</Button>}
           </>
         )}>
         <div className="ik-stack">
@@ -70,7 +73,19 @@ export default function ModulDetailModal({ id, user, onClose, onUbah, onBerubah 
                 { label: 'Penyusun', value: modul.penyusun?.nama },
                 { label: 'Langkah', value: panjang(modul.langkah) },
                 { label: 'Alat dan bahan', value: panjang(modul.alat_bahan) },
-                { label: 'Rubrik', value: panjang(modul.rubrik) },
+                { label: 'Rubrik penilaian', value: panjang(modul.rubrik) },
+                {
+                  label: 'Parameter per level',
+                  value: modul.parameter_level?.length
+                    ? (
+                      <div className="ik-stack" style={{ gap: 'var(--ik-space-1)' }}>
+                        {modul.parameter_level.map((item) => (
+                          <div key={item.level}><b>Level {item.level}:</b> {item.parameter}</div>
+                        ))}
+                      </div>
+                    )
+                    : '-',
+                },
                 { label: 'Materi', value: modul.materi_pendukung ? <a href={urlBerkas(modul.materi_pendukung)} target="_blank" rel="noreferrer">Buka materi</a> : '-' },
               ]} />
             </>
@@ -80,16 +95,20 @@ export default function ModulDetailModal({ id, user, onClose, onUbah, onBerubah 
       </Modal>
 
       <Modal open={!!konfirmasi} onClose={() => setKonfirmasi('')}
-        title={konfirmasi === 'arsipkan' ? 'Arsipkan modul ini?' : 'Terbitkan modul ini?'}
+        title={konfirmasi === 'arsipkan' ? 'Arsipkan modul ini?' : konfirmasi === 'pulihkan' ? 'Pulihkan modul ini?' : 'Terbitkan modul ini?'}
         footer={<>
           <Button variant="ghost" onClick={() => setKonfirmasi('')}>Batal</Button>
           {konfirmasi === 'arsipkan'
             ? <Button variant="danger" onClick={() => jalankan('arsipkan', () => arsipkanModul(id))}>Ya, arsipkan</Button>
-            : <Button onClick={() => jalankan('terbitkan', () => terbitkanModul(id))}>Ya, terbitkan</Button>}
+            : konfirmasi === 'pulihkan'
+              ? <Button onClick={() => jalankan('pulihkan', () => pulihkanModul(id))}>Ya, pulihkan</Button>
+              : <Button onClick={() => jalankan('terbitkan', () => terbitkanModul(id))}>Ya, terbitkan</Button>}
         </>}>
         {konfirmasi === 'arsipkan'
           ? 'Modul yang diarsipkan tidak bisa dipakai untuk jadwal baru.'
-          : 'Setelah diterbitkan, modul tidak bisa diubah lagi.'}
+          : konfirmasi === 'pulihkan'
+            ? 'Modul akan dikembalikan ke status diterbitkan dan dapat dipakai untuk jadwal baru.'
+            : 'Setelah diterbitkan, modul tetap dapat diubah dan ditambah materi.'}
       </Modal>
     </>
   )

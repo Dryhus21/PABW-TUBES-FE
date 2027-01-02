@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  Alert, Button, Card, CardBody, Modal, Segmented, Sheet, Skeleton, TextArea, TextField,
+  Alert, Button, Card, CardBody, Modal, Segmented, Skeleton, TextArea, TextField,
 } from '../../../components/ui'
 import {
   buatAsesmen, daftarRubrik, detailAsesmen, kirimAsesmen, ubahAsesmen, unggahBukti,
@@ -106,7 +106,7 @@ export default function FormAsesmenSheet({ idAbk, idAsesmen, pendamping, onClose
   }
 
   return (
-    <Sheet open onClose={onClose} title={idAsesmen ? 'Asesmen' : 'Asesmen baru'}
+    <Modal open size="lg" onClose={onClose} title={idAsesmen ? 'Asesmen' : 'Asesmen baru'}
       subtitle={final ? 'Sudah final, hanya bisa dilihat.' : 'Nilai 1 sampai 4.'}
       footer={bisaUbah && <>
         <Button variant="secondary" disabled={proses || !rubrik} onClick={simpanDraf}>Simpan draf</Button>
@@ -158,6 +158,6 @@ export default function FormAsesmenSheet({ idAbk, idAsesmen, pendamping, onClose
         </>}>
         Setelah dikirim, asesmen tidak bisa diubah lagi dan orang tua akan mendapat pemberitahuan.
       </Modal>
-    </Sheet>
+    </Modal>
   )
 }

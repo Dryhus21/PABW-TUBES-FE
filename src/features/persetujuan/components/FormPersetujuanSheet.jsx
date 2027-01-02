@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  Alert, Button, SelectField, Sheet, TextArea, TextField,
+  Alert, Button, Modal, SelectField, TextArea, TextField,
 } from '../../../components/ui'
 import {
   ajukanPersetujuanAbk, ekstrakError, JENIS_DATA_OPSI,
@@ -68,8 +68,9 @@ export default function FormPersetujuanSheet({ open, abkList, initialAbkId, onCl
   }
 
   return (
-    <Sheet
+    <Modal
       open={open}
+      size="lg"
       onClose={() => !saving && onClose?.()}
       title="Minta persetujuan orang tua"
       subtitle="Orang tua akan menerima notifikasi untuk meninjau izin pemrosesan data siswa."
@@ -169,6 +170,6 @@ export default function FormPersetujuanSheet({ open, abkList, initialAbkId, onCl
           error={fieldErrors.periode_selesai}
         />
       </form>
-    </Sheet>
+    </Modal>
   )
 }

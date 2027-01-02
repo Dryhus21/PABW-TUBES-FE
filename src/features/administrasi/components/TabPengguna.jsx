@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  Alert, Button, Card, DataTable, DetailList, EmptyState, ErrorState, Modal,
-  SearchFilterBar, SelectField, Sheet, Skeleton, StatusBadge, TextArea, TextField,
+  Alert, Button, Card, DataTable, DetailList, EmptyState, ErrorState, ListRow, Modal,
+  SearchFilterBar, SelectField, Skeleton, StatusBadge, TextArea, TextField,
 } from '../../../components/ui'
 import {
   ambilPengguna, ambilSekolah, buatPengguna, detailPengguna, ekstrakError,
-  ekstrakPaginasi, isAbortError, resetPasswordPengguna, ubahPengguna, ubahStatusPengguna,
+  ekstrakPaginasi, isAbortError, kirimUlangUndanganPengguna, resetPasswordPengguna, ubahPengguna, ubahStatusPengguna,
 } from '../api'
 import PaginationFooter from './PaginationFooter'
 
@@ -104,6 +104,7 @@ export default function TabPengguna() {
   const [resetModal, setResetModal] = useState(null)
   const [resetSaving, setResetSaving] = useState(false)
   const [resetError, setResetError] = useState('')
+  const [undanganSaving, setUndanganSaving] = useState(false)
 
   const muat = useCallback(async (signal) => {
     setLoading(true)
@@ -313,6 +314,22 @@ export default function TabPengguna() {
     }
   }
 
+  const konfirmasiKirimUlangUndangan = async (pengguna) => {
+    if (!pengguna) return
+    setUndanganSaving(true)
+    try {
+      const res = await kirimUlangUndanganPengguna(pengguna.id_pengguna)
+      setFeedback({
+        tone: 'success',
+        text: `${res?.data?.message || 'Undangan aktivasi berhasil dikirim ulang.'} Dikirim ke ${res?.data?.data?.email || pengguna.email}.`,
+      })
+    } catch (err) {
+      setFeedback({ tone: 'danger', text: ekstrakError(err, 'Gagal mengirim ulang undangan aktivasi.').message })
+    } finally {
+      setUndanganSaving(false)
+    }
+  }
+
   const kolom = [
     {
       key: 'nama',
@@ -331,6 +348,16 @@ export default function TabPengguna() {
       header: 'Peran',
       mobile: 'meta',
       render: (r) => ROLE_LABEL[r.role] || r.role,
+    },
+    {
+      key: 'relasi',
+      header: 'Siswa dampingan / anak',
+      mobile: 'meta',
+      render: (r) => r.role === 'guru'
+        ? `${r.jumlah_siswa_dampingan ?? 0} siswa`
+        : r.role === 'orang_tua'
+          ? `${r.jumlah_anak ?? 0} anak`
+          : '-',
     },
     {
       key: 'sekolah',
@@ -358,6 +385,11 @@ export default function TabPengguna() {
           <Button variant="secondary" icon="ri-key-2-line" onClick={() => { setResetError(''); setResetModal(detailData) }}>
             Reset kata sandi
           </Button>
+          {st === 'terdaftar' && (
+            <Button variant="secondary" icon="ri-mail-send-line" loading={undanganSaving} onClick={() => konfirmasiKirimUlangUndangan(detailData)}>
+              Kirim ulang undangan
+            </Button>
+          )}
         </div>
         <div className="ik-row">
           {st === 'terdaftar' && (
@@ -447,7 +479,7 @@ export default function TabPengguna() {
         )}
       </Card>
 
-      <Sheet
+      <Modal size="lg"
         open={!!detailTarget}
         onClose={tutupDetail}
         title={detailData?.nama || 'Detail pengguna'}
@@ -493,12 +525,48 @@ export default function TabPengguna() {
                     : []),
                 ]}
               />
+
+              {detailData.role === 'guru' && (
+                <div className="ik-stack" style={{ gap: 'var(--ik-space-2)' }}>
+                  <b>Siswa dampingan</b>
+                  {(detailData.abk_dampingan ?? []).length === 0 ? (
+                    <span className="ik-muted">Belum ada siswa dampingan.</span>
+                  ) : (
+                    detailData.abk_dampingan.map((a) => (
+                      <ListRow
+                        key={a.id_abk}
+                        icon="ri-user-line"
+                        title={a.nama}
+                        meta={`NISN: ${a.nisn || '-'} · ${a.sekolah?.nama_sekolah || '-'}`}
+                      />
+                    ))
+                  )}
+                </div>
+              )}
+
+              {detailData.role === 'orang_tua' && (
+                <div className="ik-stack" style={{ gap: 'var(--ik-space-2)' }}>
+                  <b>Anak</b>
+                  {(detailData.anak ?? []).length === 0 ? (
+                    <span className="ik-muted">Belum ada data anak yang terhubung.</span>
+                  ) : (
+                    detailData.anak.map((a) => (
+                      <ListRow
+                        key={a.id_abk}
+                        icon="ri-user-heart-line"
+                        title={a.nama}
+                        meta={`NISN: ${a.nisn || '-'} · ${a.sekolah?.nama_sekolah || '-'}`}
+                      />
+                    ))
+                  )}
+                </div>
+              )}
             </div>
           )
         )}
-      </Sheet>
+      </Modal>
 
-      <Sheet
+      <Modal size="lg"
         open={formOpen}
         onClose={() => !saving && setFormOpen(false)}
         title={editId ? 'Ubah data pengguna' : 'Tambah akun pengguna'}
@@ -617,7 +685,7 @@ export default function TabPengguna() {
             />
           )}
         </form>
-      </Sheet>
+      </Modal>
 
       <Modal
         open={!!statusModal}

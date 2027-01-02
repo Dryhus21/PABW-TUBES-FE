@@ -23,14 +23,17 @@ function useOverlay(open, onClose) {
  * Dialog di tengah layar, untuk konfirmasi atau form pendek.
  * <Modal open={buka} onClose={() => setBuka(false)} title="Nonaktifkan mitra?" footer={<>...tombol...</>}>isi</Modal>
  */
-export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
+export function Modal({ open, onClose, title, subtitle, children, footer, size = 'md' }) {
   const ref = useOverlay(open, onClose)
   if (!open) return null
   return createPortal(
     <div className="ik-overlay ik-root" onMouseDown={e => { if (e.target === e.currentTarget) onClose?.() }}>
       <div ref={ref} className={cx('ik-dialog', size === 'lg' && 'ik-dialog--lg')} role="dialog" aria-modal="true" aria-labelledby="ik-dialog-title">
         <div className="ik-dialog__header">
-          <h2 id="ik-dialog-title" className="ik-dialog__title">{title}</h2>
+          <div>
+            <h2 id="ik-dialog-title" className="ik-dialog__title">{title}</h2>
+            {subtitle && <p className="ik-card__subtitle">{subtitle}</p>}
+          </div>
           <IconButton icon="ri-close-line" label="Tutup" onClick={onClose} data-close />
         </div>
         <div className="ik-dialog__body">{children}</div>

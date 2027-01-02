@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Button, Modal, SelectField, Sheet, TextArea, TextField } from '../ui'
+import { Alert, Button, Modal, SelectField, TextArea, TextField } from '../ui'
 import { hapusLowongan, tambahLowongan, ubahLowongan } from '../api'
 import { ambilError, keTanggalInput, pesanField } from '../utils'
 
@@ -96,8 +96,9 @@ export default function LowonganFormSheet({ open, onClose, lowongan, mitraOption
 
   return (
     <>
-      <Sheet
+      <Modal
         open={open}
+        size="lg"
         onClose={onClose}
         title={lowongan ? 'Ubah lowongan' : 'Tambah lowongan'}
         subtitle={lowongan ? 'Hanya lowongan berstatus draf yang dapat diubah.' : 'Lowongan disimpan sebagai draf terlebih dahulu.'}
@@ -185,7 +186,7 @@ export default function LowonganFormSheet({ open, onClose, lowongan, mitraOption
             error={pesanField(errors, 'batas_waktu')}
           />
         </div>
-      </Sheet>
+      </Modal>
 
       <Modal
         open={deleteOpen}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  Alert, Badge, Button, Card, DataTable, EmptyState, ErrorState,
-  SearchFilterBar, SelectField, Sheet, TextArea, TextField,
+  Alert, Badge, Button, Card, DataTable, EmptyState, ErrorState, Modal,
+  SearchFilterBar, SelectField, TextArea, TextField,
 } from '../../../components/ui'
 import {
   ambilRubrik, buatRubrik, ekstrakError, ekstrakPaginasi,
@@ -177,7 +177,7 @@ export default function TabRubrik() {
         )}
       </Card>
 
-      <Sheet
+      <Modal size="lg"
         open={formOpen}
         onClose={() => !saving && setFormOpen(false)}
         title={editId ? 'Ubah rubrik asesmen' : 'Tambah rubrik asesmen'}
@@ -221,7 +221,7 @@ export default function TabRubrik() {
             error={fieldErrors.wajib}
           />
         </form>
-      </Sheet>
+      </Modal>
     </div>
   )
 }

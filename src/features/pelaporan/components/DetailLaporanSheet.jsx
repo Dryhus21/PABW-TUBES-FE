@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  Alert, Button, DetailList, Sheet, Skeleton, StatusBadge,
+  Alert, Button, DetailList, Modal, Skeleton, StatusBadge,
 } from '../../../components/ui'
 import {
   ambilDetailLaporan, ekstrakError, formatTanggal, isAbortError, unduhPdfLaporan,
@@ -57,8 +57,9 @@ export default function DetailLaporanSheet({ laporan, onClose, onUnduhSuccess })
   const isi = data?.isi
 
   return (
-    <Sheet
+    <Modal
       open={!!laporan}
+      size="lg"
       onClose={() => !downloading && onClose?.()}
       title={`Laporan periode ${infoLaporan?.periode || ''}`}
       subtitle={isi?.abk?.nama || infoLaporan?.abk?.nama || 'Laporan perkembangan'}
@@ -115,6 +116,6 @@ export default function DetailLaporanSheet({ laporan, onClose, onUnduhSuccess })
           </div>
         )
       )}
-    </Sheet>
+    </Modal>
   )
 }

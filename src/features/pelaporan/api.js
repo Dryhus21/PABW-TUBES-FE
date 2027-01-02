@@ -138,6 +138,12 @@ export const eksporCsvAnalitik = (params) =>
     'analitik-inkluskill.csv'
   )
 
+export const eksporExcelAnalitik = (params) =>
+  unduhBerkasBlob(
+    () => api.get(`${V1_BASE}/analitik/ekspor`, { params: { ...params, format: 'xls' }, responseType: 'blob' }),
+    'analitik-inkluskill.xls'
+  )
+
 export async function ambilDaftarAbkDenganFallback(config) {
   try {
     const res = await api.get(`${V1_BASE}/abk`, { params: { per_page: 100 }, ...config })

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   Alert, Button, Card, CardBody, CardHeader, DetailList, ErrorState, Modal, PageHeader,
   Skeleton, StatusBadge,
@@ -12,6 +12,7 @@ import LowonganFormSheet from '../components/LowonganFormSheet'
 
 export default function DetailLowonganPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
 
   const [lowongan, setLowongan] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -122,6 +123,7 @@ export default function DetailLowonganPage() {
   return (
     <div className="ik-stack">
       <PageHeader
+        onBack={() => navigate('/dinas/karier')}
         breadcrumbs={[
           { label: 'Karier', to: '/dinas/karier' },
           { label: lowongan?.posisi || 'Detail lowongan' },
