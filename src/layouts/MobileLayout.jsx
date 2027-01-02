@@ -5,12 +5,7 @@ import { featureMenu } from '../features'
 import { Avatar, IconButton } from '../components/ui'
 import ModalKeluar from '../components/ModalKeluar'
 
-const MENU = [
-  { to: '/orangtua/dashboard', icon: 'ri-home-5-line',      label: 'Beranda' },
-  { to: '/orangtua/anak',      icon: 'ri-user-heart-line',  label: 'Profil Anak' },
-  { to: '/orangtua/aktivitas', icon: 'ri-file-list-3-line', label: 'Laporan Aktivitas' },
-  { to: '/orangtua/galeri',    icon: 'ri-image-line',       label: 'Galeri Bukti' },
-]
+const MENU = []
 
 // Kerangka untuk orang tua: bilah atas dengan menu hamburger, isi halaman selebar layar HP.
 export default function MobileLayout({ children, demoUser }) {
@@ -32,7 +27,7 @@ export default function MobileLayout({ children, demoUser }) {
     ...featureMenu('orang_tua'),
     { to: '/orangtua/akun?tab=notifikasi', icon: 'ri-notification-3-line', label: 'Notifikasi' },
   ]
-  const beranda = location.pathname === '/orangtua/dashboard' || location.pathname.startsWith('/ui-kit')
+  const beranda = location.pathname === '/orangtua/pelaporan' || location.pathname.startsWith('/ui-kit')
   const title = items.find(m => location.pathname === m.to || location.pathname.startsWith(m.to + '/'))?.label || 'InkluSkill'
 
   return (

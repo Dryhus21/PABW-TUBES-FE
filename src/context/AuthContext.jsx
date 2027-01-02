@@ -17,11 +17,6 @@ export function AuthProvider({ children }) {
     return u
   }
 
-  const register = async (payload) => {
-    const res = await api.post('/api/auth/register', payload)
-    return res.data
-  }
-
   const logout = () => {
     // Token dikirim langsung, karena penyimpanan lokal segera dikosongkan.
     const token = localStorage.getItem('inkluskill_token')
@@ -41,7 +36,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   )

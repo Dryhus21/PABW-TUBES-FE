@@ -11,6 +11,12 @@ export default function Header({ transparent = false }) {
   const [keluarOpen, setKeluarOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
+  const dashboardPath = user?.role === 'guru'
+    ? '/guru/profil-asesmen'
+    : user?.role === 'orang_tua'
+      ? '/orangtua/pelaporan'
+      : '/dinas/pelaporan'
+
   const handleLogout = () => { closeDrawer(); setKeluarOpen(true) }
   const closeDrawer = () => setDrawerOpen(false)
 
@@ -63,14 +69,11 @@ export default function Header({ transparent = false }) {
             <button onClick={() => scrollTo('workflow')} className="nav-scroll-btn">Cara Kerja</button>
 
             {!user && (
-              <>
-                <Link to="/login" className="nav-outline">Masuk</Link>
-                <Link to="/register" className="nav-login">Daftar</Link>
-              </>
+              <Link to="/login" className="nav-outline">Masuk</Link>
             )}
             {user && (
               <>
-                <Link to={`/${user.role}/dashboard`} className="nav-outline">
+                <Link to={dashboardPath} className="nav-outline">
                   <i className="ri-dashboard-line"></i> Dashboard
                 </Link>
                 <button onClick={handleLogout} className="nav-login" style={{cursor:'pointer',border:'none'}}>
@@ -137,7 +140,7 @@ export default function Header({ transparent = false }) {
           </button>
 
           {user && (
-            <NavLink to={`/${user.role}/dashboard`} onClick={closeDrawer}>
+            <NavLink to={dashboardPath} onClick={closeDrawer}>
               <i className="ri-dashboard-line"></i> Dashboard
             </NavLink>
           )}
@@ -148,9 +151,6 @@ export default function Header({ transparent = false }) {
             <>
               <Link to="/login" className="btn btn-outline" onClick={closeDrawer} style={{width:'100%',textAlign:'center',marginBottom:10}}>
                 <i className="ri-login-box-line"></i> Masuk
-              </Link>
-              <Link to="/register" className="btn btn-primary" onClick={closeDrawer} style={{width:'100%',textAlign:'center'}}>
-                <i className="ri-user-add-line"></i> Daftar
               </Link>
             </>
           )}

@@ -95,13 +95,8 @@ export const ambilDaftarPersetujuan = (params, config) =>
 export const ambilDetailPersetujuan = (id, config) =>
   api.get(`${V1_BASE}/persetujuan/${id}`, config)
 
-export const setujuiPersetujuan = (id, jenisData) =>
-  api.post(`${V1_BASE}/persetujuan/${id}/setujui`, {
-    jenis_data: Array.isArray(jenisData) ? jenisData.join(',') : jenisData,
-  })
-
-export const tolakPersetujuan = (id) =>
-  api.post(`${V1_BASE}/persetujuan/${id}/tolak`)
+export const setujuiPersetujuan = (id) =>
+  api.post(`${V1_BASE}/persetujuan/${id}/setujui`, {})
 
 export const cabutPersetujuan = (id) =>
   api.post(`${V1_BASE}/persetujuan/${id}/cabut`)
