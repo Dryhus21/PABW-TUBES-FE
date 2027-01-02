@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Alert, Button, Card, DataTable, PageHeader, SearchFilterBar, StatusBadge } from '../../../components/ui'
 import { daftarAbk } from '../api'
 import TambahAbkSheet from '../components/TambahAbkSheet'
@@ -18,6 +19,7 @@ const KOLOM = [
 ]
 
 export default function ProfilAsesmenPage() {
+  const navigate = useNavigate()
   const [hasil, setHasil] = useState({ data: [], current_page: 1, last_page: 1, total: 0 })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -58,7 +60,7 @@ export default function ProfilAsesmenPage() {
             filters={[{ name: 'status', placeholder: 'Semua status', options: STATUS_OPSI, value: status, onChange: (v) => { setStatus(v); setPage(1) } }]} />
         </div>
         <DataTable columns={KOLOM} rows={hasil.data} rowKey="id_abk" loading={loading} error={error} onRetry={muat}
-          caption="Daftar ABK"
+          caption="Daftar ABK" onRowClick={(r) => navigate(`/guru/profil-asesmen/${r.id_abk}`)}
           footer={<>
             <span>{hasil.total} siswa</span>
             <span>
