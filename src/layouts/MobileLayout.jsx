@@ -3,6 +3,7 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { featureMenu } from '../features'
 import { Avatar, IconButton } from '../components/ui'
+import LoncengNotifikasi from '../features/akun/components/LoncengNotifikasi'
 
 const MENU = [
   { to: '/orangtua/dashboard', icon: 'ri-home-5-line',      label: 'Beranda' },
@@ -38,7 +39,7 @@ export default function MobileLayout({ children, demoUser }) {
         <div className="ik-mobile__title">
           {beranda ? <img src="/assets/Logo Vector InkluSkill.png" alt="InkluSkill" /> : title}
         </div>
-        <IconButton icon="ri-notification-3-line" label="Notifikasi" />
+        <LoncengNotifikasi />
       </header>
 
       <div className="ik-scrim" onClick={() => setOpen(false)} />

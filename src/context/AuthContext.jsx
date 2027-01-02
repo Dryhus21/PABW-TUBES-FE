@@ -9,7 +9,7 @@ export function AuthProvider({ children }) {
   })
 
   const login = async (email, password, role) => {
-    const res = await api.post('/api/auth/login', { email, password, role })
+    const res = await api.post('/api/v1/auth/login', { email, password, role })
     const { token, user: u } = res.data.data
     localStorage.setItem('inkluskill_token', token)
     localStorage.setItem('inkluskill_user', JSON.stringify(u))
@@ -23,6 +23,12 @@ export function AuthProvider({ children }) {
   }
 
   const logout = () => {
+    // Token dikirim langsung, karena penyimpanan lokal segera dikosongkan.
+    const token = localStorage.getItem('inkluskill_token')
+    if (token) {
+      api.post('/api/v1/auth/logout', null, { headers: { Authorization: `Bearer ${token}` } })
+        .catch(() => {})
+    }
     localStorage.removeItem('inkluskill_token')
     localStorage.removeItem('inkluskill_user')
     setUser(null)
